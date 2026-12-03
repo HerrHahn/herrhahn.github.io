@@ -54,7 +54,7 @@ root.buildStudyPDF=function(JsPDF,state,Q,A,content){
  callout('Check before the exam','Does my text address the reader’s needs? Did I select, reorganize, and explain? Is it accurate, clear, and appropriate for the text type?');
  if(content.mediationPrompt){
   page('Mediation / Optional AI feedback',COLORS.blue);
-  text('Write your own draft first. Copy this prompt into your preferred AI tool and replace the placeholders. Follow your teacher’s rules, remove personal information, and verify feedback against the source.',{size:10});
+  text('Write your own draft first. Copy this prompt into your preferred AI tool and add only your own English draft; the task and German source are already included. Follow your teacher’s rules, remove personal information, and verify feedback against the source.',{size:10});
   text(content.mediationPrompt,{size:10});
  }
  // Export is a reference booklet: always include the complete answer key, without changing quiz state.

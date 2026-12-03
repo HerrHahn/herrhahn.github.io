@@ -67,6 +67,6 @@ $$('[data-pdf]').forEach(button=>button.onclick=async()=>{
 
 $('#copy-mediation-feedback').onclick=async()=>{
  const prompt=$('#mediation-feedback-text');
- try{await navigator.clipboard.writeText(prompt.value);$('#mediation-feedback-status').textContent='Mediation prompt copied. Paste it into your own AI and add the task, German source, and your draft.';}
+ try{await navigator.clipboard.writeText(prompt.value);$('#mediation-feedback-status').textContent='Mediation prompt copied. Paste it into your own AI and add only your own English draft. The task and German source are already included.';}
  catch{prompt.focus();prompt.select();$('#mediation-feedback-status').textContent='Select and copy the prompt manually, then paste it into your own AI.';}
 };
