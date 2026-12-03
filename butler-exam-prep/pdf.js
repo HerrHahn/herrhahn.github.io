@@ -52,6 +52,11 @@ root.buildStudyPDF=function(JsPDF,state,Q,A,content){
  text(content.mediationTask,{size:10});title('German practice source');text(content.source,{size:10});
  note('My plan',f['med-plan'],'med-plan');note('My practice email',f['med-draft'],'med-draft');
  callout('Check before the exam','Does my text address the reader’s needs? Did I select, reorganize, and explain? Is it accurate, clear, and appropriate for the text type?');
+ if(content.mediationPrompt){
+  page('Mediation / Optional AI feedback',COLORS.blue);
+  text('Write your own draft first. Copy this prompt into your preferred AI tool and replace the placeholders. Follow your teacher’s rules, remove personal information, and verify feedback against the source.',{size:10});
+  text(content.mediationPrompt,{size:10});
+ }
  // Export is a reference booklet: always include the complete answer key, without changing quiz state.
  for(const [k,name,color,gap]of [['history','02 / Civil rights',COLORS.green,'history-gap'],['novel','03 / The Vanishing Half: Chapter 1',COLORS.blue,'novel-gap']]){
   page(name,color);const qstate=state.quiz[k],answers=qstate.answers||[];

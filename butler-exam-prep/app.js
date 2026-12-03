@@ -54,7 +54,7 @@ $$('[data-pdf]').forEach(button=>button.onclick=async()=>{
   if(!window.jspdf?.jsPDF||!window.buildStudyPDF)throw Error('PDF tools are unavailable. Reload the page and try again.');
   if(!pdfAssetPromise)pdfAssetPromise=loadStudyPDFAssets().catch(e=>{pdfAssetPromise=null;throw e;});
   const assets=await pdfAssetPromise;
-  const content={source:$('.source').innerText,mediationTask:$('.exercise>p:not(.eyebrow)').innerText,practice:$('#practice-choice').selectedOptions[0].textContent,prompt:$('#feedback-text').value};
+  const content={source:$('.source').innerText,mediationTask:$('.exercise>p:not(.eyebrow)').innerText,practice:$('#practice-choice').selectedOptions[0].textContent,prompt:$('#feedback-text').value,mediationPrompt:$('#mediation-feedback-text').value};
   const pdf=buildStudyPDF(window.jspdf.jsPDF,JSON.parse(JSON.stringify(state)),Q,assets,content);
   if(pdfURL)URL.revokeObjectURL(pdfURL);pdfURL=URL.createObjectURL(pdf.output('blob'));
   $$('.pdf-result').forEach(e=>{e.replaceChildren();const p=document.createElement('p');p.textContent='Your study booklet is ready. Download it or open the preview to save it to Files on your iPad.';e.append(p);
@@ -64,3 +64,9 @@ $$('[data-pdf]').forEach(button=>button.onclick=async()=>{
  }catch(err){$$('.pdf-result').forEach(e=>e.textContent='The PDF could not be created. Your work is safe. '+err.message);}
  finally{buttons.forEach(b=>{b.disabled=false;b.textContent='Create study PDF';});}
 });
+
+$('#copy-mediation-feedback').onclick=async()=>{
+ const prompt=$('#mediation-feedback-text');
+ try{await navigator.clipboard.writeText(prompt.value);$('#mediation-feedback-status').textContent='Mediation prompt copied. Paste it into your own AI and add the task, German source, and your draft.';}
+ catch{prompt.focus();prompt.select();$('#mediation-feedback-status').textContent='Select and copy the prompt manually, then paste it into your own AI.';}
+};
