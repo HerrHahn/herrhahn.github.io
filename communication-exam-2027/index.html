@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#172e39">
+  <title>Communication Exam 2027 · Vogelsbergschule Lauterbach</title>
+  <link rel="icon" href="assets/vbs-logo.png">
+  <link rel="stylesheet" href="course.css">
+  <script defer src="api-config.js"></script>
+  <script defer src="course.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Zum Inhalt</a>
+<header class="site-header">
+  <div class="topbar wrap">
+    <a class="brand" href="#kurs" aria-label="Vogelsbergschule Lauterbach – Kursübersicht">
+      <img src="assets/vbs-logo.png" alt="" width="47" height="33">
+      <span>Vogelsbergschule<small>Lauterbach</small></span>
+    </a>
+    <nav class="head-links" aria-label="Kursnavigation">
+      <a href="#kurs">Übersicht</a><a href="#ablauf">Ablauf</a><a href="#training">Training</a><a href="#quiz">Quiz</a><a href="#muster">Musterprüfung</a><a href="#partner">Partnerwahl</a>
+    </nav>
+    <time class="exam-date" datetime="2027-01-15"><i data-icon="calendar"></i><span>Prüfung <strong>15.01.2027</strong></span></time>
+    <button id="menu-toggle" class="menu-toggle" aria-label="Kursmenü öffnen" aria-expanded="false" aria-controls="mobile-menu"><i data-icon="menu"></i></button>
+  </div>
+  <nav class="mobile-menu wrap" hidden id="mobile-menu" aria-label="Kapitel auswählen">
+    <a href="#kurs">Kursübersicht</a><a href="#ablauf">1 · Prüfungsablauf</a><a href="#training">2 · Paartraining</a><a href="#quiz">3 · Story-Quiz</a><a href="#muster">4 · Musterprüfung</a><a href="#partner">5 · Partnerwahl</a>
+  </nav>
+</header>
+
+<main id="main" tabindex="-1">
+<section data-section="kurs">
+  <div class="hero">
+    <div class="hero-inner wrap">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="rule"></span> Englisch · Leistungskurs 13</p>
+        <h1 lang="en">Communication<br><em>Exam 2027</em></h1>
+        <p class="hero-lead">Dein Onlinekurs für die mündliche Prüfung. Übe das Gespräch, teste dein Textwissen und finde dein Prüfungstandem.</p>
+        <a class="button gold" href="#ablauf"><i data-icon="book"></i> Kurs starten</a>
+      </div>
+      <figure class="hero-art">
+        <img src="assets/football.jpg" alt="Beim Fußballspiel in Burma ist der britische Polizeibeamte im Schlamm gelandet. Umstehende lachen.">
+        <figcaption><span lang="en">Shooting an Elephant</span><span>George Orwell</span></figcaption>
+      </figure>
+    </div>
+  </div>
+  <div class="home-content wrap">
+    <div class="section-title"><h2>Deine Kurskapitel</h2><p>LK 13 · HAHN/WOLL</p></div>
+    <div class="chapter-grid" id="chapter-grid"></div>
+  </div>
+</section>
+<section class="chapter wrap" data-section="ablauf" hidden>
+  <div class="chapter-head">
+    <p class="eyebrow"><a href="#kurs">Kursübersicht</a><span>/</span> Kapitel 1 von 5</p>
+    <h1>So läuft die Prüfung ab.</h1>
+    <p>Am <strong>Freitag, 15.01.2027</strong>, tretet ihr als Paar an. Jede Person zeigt im Kurzvortrag und im gemeinsamen Gespräch, wie sie auf Englisch eigene Gedanken entwickelt.</p>
+  </div>
+  <div class="fact-grid">
+    <article><span class="tag">Vorbereitung</span><strong>10 <small>Min.</small></strong><p>Du arbeitest allein unter Aufsicht. Du erhältst deinen eigenen Impuls und die gemeinsame Gesprächsaufgabe. Deine Stichwörter darfst du in die Prüfung mitnehmen.</p></article>
+    <article><span class="tag">LK-Paarprüfung</span><strong>12 <small>Min.</small></strong><p>So lange dauert die Prüfung zu zweit einschließlich des optionalen Warm-ups. Beide bekommen Zeit für einen eigenen Vortrag und spontane Reaktionen.</p></article>
+    <article><span class="tag">Bewertung</span><strong>60 <small>/</small> 40</strong><p>Sprache zählt 60 Prozent, Inhalt 40 Prozent. Beide Prüfungsteile zählen innerhalb jeder Teilnote gleich viel. Ihr erhaltet jeweils eine eigene Note.</p></article>
+  </div>
+  <h2>Wer spricht wann?</h2>
+  <ol class="timeline">
+    <li><div><h3>Ankommen</h3><span>Optional · ca. 1 Minute je Person</span></div><p>Die Prüfenden stellen euch eine leichte Alltagsfrage. Dieses Warm-up zählt nicht zur Note.</p></li>
+    <li><div><h3>Dein Kurzvortrag</h3><span>2 Minuten + 30 Sekunden Reaktion</span></div><p>A ordnet den eigenen Impuls ein, erklärt ein Detail und entwickelt einen Gedanken. B hört zu und ergänzt, widerspricht oder fragt nach. Dann tauscht ihr die Rollen.</p></li>
+    <li><div><h3>Euer Gespräch</h3><span>5 Minuten gemeinsam</span></div><p>Diskutiert die übergeordnete Frage auf Englisch. Bezieht euch aufeinander, belegt eure Sicht und gebt einander Raum für Rückfragen und eigene Ideen.</p></li>
+  </ol>
+  <aside class="source-box"><i data-icon="file"></i><div><h3>Handreichung des Hessischen Kultusministeriums</h3><p>Den Ablaufplan findet ihr auf der gedruckten Seite 12, die Bewertung auf den Seiten 8–11. In der Vorbereitung sind kontrollierte ein- und zweisprachige Printwörterbücher zugelassen.</p><a class="text-link" href="https://kultus.hessen.de/sites/kultus.hessen.de/files/2021-11/handreichung_muendliche_kommunikationspruefung_0.pdf" target="_blank" rel="noopener">Vollständige Handreichung öffnen (PDF)</a></div></aside>
+</section>
+
+<section class="chapter wrap" data-section="training" hidden>
+  <div class="chapter-head"><p class="eyebrow"><a href="#kurs">Kursübersicht</a><span>/</span> Kapitel 2 von 5</p><h1 lang="en">Let’s talk.</h1><p>Wählt eine Situation, verteilt die Rollen A und B und sprecht Englisch. Entscheidet am Ende gemeinsam, welchen Vorschlag ihr vertreten könnt.</p></div>
+  <div class="practice-layout">
+    <div class="prompt-picker"><h2>Gesprächsanlass wählen</h2><div id="prompt-menu"></div></div>
+    <article id="prompt-card" class="prompt-card" aria-live="polite"></article>
+  </div>
+  <div class="exercise-note"><i data-icon="repeat"></i><div><h3>Nach jeder Runde</h3><p>Gebt euch ein Beispiel für eine gelungene Reaktion. Sucht euch für die nächste Situation eine neue Person und wechselt, wer das Gespräch eröffnet.</p></div></div>
+  <h2>Redemittel zum Ausprobieren</h2>
+  <div class="phrase-grid" lang="en">
+    <article><h3>Pick up a point</h3><p>“You said that … What makes that important to you?”</p></article>
+    <article><h3>Disagree politely</h3><p>“I see your point about … I see it differently because …”</p></article>
+    <article><h3>Share the floor</h3><p>“I’ve talked about … What do you think I’m missing?”</p></article>
+    <article><h3>Find common ground</h3><p>“Could we agree on … if we also made sure that …?”</p></article>
+  </div>
+</section>
+
+<section class="chapter wrap" data-section="quiz" hidden>
+  <div class="chapter-head"><p class="eyebrow"><a href="#kurs">Kursübersicht</a><span>/</span> Kapitel 3 von 5</p><h1>Das Story-Quiz.</h1><p>15 Fragen pro Text, jeweils eine richtige Antwort. Ab <strong>34 von 45 Punkten</strong> schaltest du das <span lang="en">Empire Reading Room</span>-PDF mit drei englischen Summaries und einer Concept Map frei.</p></div>
+  <div id="quiz-panel" aria-live="polite"><p>Die Fragen werden geladen …</p></div>
+</section>
+
+<section class="chapter wrap" data-section="muster" hidden>
+  <div class="chapter-head"><p class="eyebrow"><a href="#kurs">Kursübersicht</a><span>/</span> Kapitel 4 von 5</p><h1>Die Musterprüfung.</h1><p>Spielt eine ganze Prüfung zu zweit durch. Die zwei Rollenblätter und die gemeinsame Gesprächsfrage könnt ihr direkt herunterladen.</p></div>
+  <div class="mock-layout">
+    <div class="mock-images"><figure><img src="assets/football.jpg" alt="Der Officer liegt beim Fußballspiel vor der Menge im Schlamm."><figcaption lang="en">The officer on the football field</figcaption></figure><figure><img src="assets/alis-room.jpg" alt="Parvez schaut sich in Alis Zimmer um."><figcaption lang="en">Parvez in Ali’s room</figcaption></figure></div>
+    <article class="mock-download"><i data-icon="file"></i><h2>Eine Generalprobe für zwei</h2><p>Verteilt die Blätter A und B. Lest nur euren eigenen Bildimpuls. Stellt einen Timer für zehn Minuten Vorbereitung und beginnt dann mit dem ersten Kurzvortrag.</p><a class="button gold" href="downloads/mock-exam.pdf" download><i data-icon="download"></i> Musterprüfung laden (PDF)</a><p class="fineprint">Englisch LK 13 · Studienrat Hahn und Studienrätin Wollmertädt</p></article>
+  </div>
+</section>
+
+<section class="chapter wrap" data-section="partner" hidden>
+  <div class="chapter-head"><p class="eyebrow"><a href="#kurs">Kursübersicht</a><span>/</span> Kapitel 5 von 5</p><h1>Die Partnerwahl.</h1><p>Mit wem gelingt dir ein gutes Gespräch? Probiert im Paartraining verschiedene Konstellationen aus. Tragt euch gemeinsam ein, wenn eure Wahl feststeht.</p></div>
+  <div class="partner-layout">
+    <div class="criteria"><h2>Passt ihr als Tandem?</h2>
+      <article><i data-icon="talk"></i><div><h3>Beide kommen zu Wort</h3><p>Ihr könnt einen Gedanken zu Ende führen und ladet euch gegenseitig zum Sprechen ein.</p></div></article>
+      <article><i data-icon="ear"></i><div><h3>Ihr hört einander zu</h3><p>Eure Rückfragen greifen konkret auf, was die andere Person gerade gesagt hat.</p></div></article>
+      <article><i data-icon="compare"></i><div><h3>Ihr könnt euch widersprechen</h3><p>Unterschiedliche Meinungen bringen euch ins Gespräch. Ihr begründet sie, ohne einander abzuwerten.</p></div></article>
+      <article><i data-icon="calendar"></i><div><h3>Ihr könnt zusammen üben</h3><p>Ihr findet mindestens einen gemeinsamen Termin für eine Generalprobe vor dem 15. Januar.</p></div></article>
+    </div>
+    <div class="invitation"><div class="invite-border"><div class="rings" aria-hidden="true"><span></span><span></span></div>
+      <p class="eyebrow">Prüfungstandem · 15.01.2027</p><h2>Wir treten<br><em>zusammen an.</em></h2>
+      <form id="pair-form"><label>Erste Person<input name="first" autocomplete="off" maxlength="80" placeholder="Vor- und Nachname" required></label>
+        <div class="amp" aria-hidden="true">&amp;</div>
+        <label>Zweite Person<input name="second" autocomplete="off" maxlength="80" placeholder="Vor- und Nachname" required></label>
+        <p class="pair-hint">Eine Anmeldung pro Paar. Die Liste ist für eure Lehrkräfte bestimmt.</p><button class="button rose" type="submit">Unser Paar eintragen</button>
+        <p class="form-status" role="status" id="pair-status"></p></form>
+    </div></div>
+  </div>
+  <details class="teacher"><summary>Lehrkräftebereich · Paarliste herunterladen</summary><form id="export-form"><label for="teacher-code">Lehrkräftecode</label><div><input id="teacher-code" name="code" type="password" inputmode="numeric" autocomplete="off" required><button class="button dark" type="submit"><i data-icon="download"></i> Paarliste (CSV)</button></div><p id="export-status" class="form-status" role="status"></p></form></details>
+</section>
+<nav id="chapter-navigation" class="chapter-nav wrap" aria-label="Zwischen Kapiteln wechseln" hidden></nav>
+</main>
+<footer><div class="wrap"><span>Vogelsbergschule Lauterbach · LK 13 HAHN/WOLL</span><time datetime="2027-01-15">Prüfung am 15.01.2027</time></div></footer>
+<noscript><p class="wrap">Bitte aktiviere JavaScript, um die Kurskapitel, die Anmeldung und das Quiz zu öffnen.</p></noscript>
+</body></html>
