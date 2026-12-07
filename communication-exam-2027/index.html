@@ -6,9 +6,10 @@
   <meta name="theme-color" content="#172e39">
   <title>Communication Exam 2027 · Vogelsbergschule Lauterbach</title>
   <link rel="icon" href="assets/vbs-logo.png">
-  <link rel="stylesheet" href="course.css">
+  <link rel="stylesheet" href="course.css?v=love-rating">
   <script defer src="api-config.js"></script>
   <script defer src="course.js"></script>
+  <script defer src="love-rating.js"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -117,6 +118,29 @@
         <p class="form-status" role="status" id="pair-status"></p></form>
     </div></div>
   </div>
+  <form class="love-rating" id="love-rating" aria-labelledby="love-title">
+    <div class="love-art" aria-hidden="true">
+      <svg viewBox="0 0 164 112" focusable="false">
+        <g class="love-stars" fill="#ffe1a3">
+          <path d="m27 20 2 6 6 2-6 2-2 6-2-6-6-2 6-2zm111 44 2 7 7 2-7 2-2 7-2-7-7-2 7-2z"/>
+          <circle cx="139" cy="33" r="2"/><circle cx="30" cy="78" r="2"/><circle cx="117" cy="13" r="1.5"/>
+        </g>
+        <path class="love-left" fill="#ffb5bd" d="M82 34C66 10 34 19 34 44c0 21 24 39 48 58Z"/>
+        <path class="love-right" fill="#ffb5bd" d="M82 34c16-24 48-15 48 10 0 21-24 39-48 58Z"/>
+      </svg>
+      <span class="love-score" id="love-score"></span>
+    </div>
+    <div class="love-controls">
+      <h2 id="love-title">Love Rating</h2>
+      <p>Try two names for a random match under the mistletoe. Nicknames welcome!</p>
+      <div class="love-names">
+        <label>Your name<input id="love-first" maxlength="80" autocomplete="off" required></label>
+        <label>Their name<input id="love-second" maxlength="80" autocomplete="off" required></label>
+      </div>
+      <button class="button rose" type="submit" disabled>Reveal our rating</button>
+      <p class="love-result" id="love-result" role="status" aria-atomic="true"></p>
+    </div>
+  </form>
   <details class="teacher"><summary>For teachers · Download the partner list</summary><form id="export-form"><label for="teacher-code">Teacher access code</label><div><input id="teacher-code" name="code" type="password" inputmode="numeric" autocomplete="off" required><button class="button dark" type="submit"><i data-icon="download"></i> Download partner list (CSV)</button></div><p id="export-status" class="form-status" role="status"></p></form></details>
 </section>
 <nav id="chapter-navigation" class="chapter-nav wrap" aria-label="Chapter navigation" hidden></nav>
