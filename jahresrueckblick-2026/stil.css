@@ -958,3 +958,41 @@ footer {
 @media (max-width: 980px) { .card-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (max-width: 640px) { .card-grid { grid-template-columns: 1fr; } .topic-card .work-card { min-height: 125px; } }
 @media print { .sheet-action, .team-form { display: none; } }
+
+.ampel-label {
+  display: inline-flex;
+  align-items: center;
+  gap: .48em;
+  width: fit-content;
+  padding: .25em .65em;
+  border: 1px solid #962331;
+  border-radius: 4px;
+  background: #fff3f3;
+  color: #861b2a;
+  font: 750 13px/1.35 var(--body);
+}
+.ampel-label::before {
+  content: "";
+  width: .72em;
+  height: .72em;
+  flex: none;
+  border: 1px solid #95202c;
+  border-radius: 50%;
+  background: #ce2836;
+}
+.ampel-overview {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px 12px;
+  margin: 0 0 1.25rem;
+  font-weight: 650;
+}
+.work-card .ampel-label, .task-top .ampel-label { margin-top: .8rem; }
+
+.ampel-instruction {
+  display: block;
+  margin-top: .3rem;
+  font: 650 14px/1.45 var(--body);
+  color: var(--ink);
+}

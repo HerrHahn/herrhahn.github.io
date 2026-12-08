@@ -36,12 +36,16 @@ function setFocus(element) {
 function topOfPage() {
   window.scrollTo({top:0, behavior:"instant"});
 }
+const taskLevel = `<span class="ampel-label">KI-Ampel · Stufe Rot</span>
+  <span class="ampel-instruction">Bearbeitet den Auftrag ohne KI-Hilfe.</span>`;
+
 function workCards() {
   get("task-grid").innerHTML = tasks.map((t, i) => `
     <article class="topic-card ${t.color}">
     <a class="work-card" href="#auftrag/${i+1}">
       <div class="card-top" aria-hidden="true"><span class="symbol">${symbols[i]}</span><span class="openmark">↗</span></div>
       <span class="tag">${t.tag}</span><h3>${t.title}</h3>
+      ${taskLevel}
     </a>
     <a class="tile-pdf" href="${t.pdf}" download aria-label="PDF für ${t.title} herunterladen">↓ Arbeitsblatt als PDF</a>
     <div class="team-slot"></div>
@@ -56,7 +60,7 @@ function showTask(index) {
   get("task-panel").innerHTML = `
     <p class="pageback"><a class="back" href="#auftraege">← Alle Arbeitsaufträge</a></p>
     <article class="task-page ${t.color}">
-      <div class="task-top"><span class="tag">${t.tag}</span><h1 tabindex="-1">${t.title}</h1></div>
+      <div class="task-top"><span class="tag">${t.tag}</span><h1 tabindex="-1">${t.title}</h1>${taskLevel}</div>
       <div class="task-body"><p class="task-intro">${t.intro}</p>
         <p class="sheet-action"><a class="primary task-download" href="${t.pdf}" download>↓ Arbeitsblatt herunterladen</a><small>PDF · 3 Seiten für Goodnotes oder Ausdruck</small></p>
         <p class="meta">Euer Ergebnis</p><p><strong>${t.product}</strong></p>
