@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#141422">
+  <meta name="description" content="Der Simplicissimus-Jahresrückblick 2026 im PoWi-Unterricht. Mit Film, 25 Quizfragen und vier Arbeitsaufträgen.">
+  <title>Fiebertraum 2026 – Das Filmquiz für PoWi</title>
+  <link rel="stylesheet" href="stil.css">
+  <script defer src="inhalte.js"></script>
+  <script defer src="quiz.js"></script>
+</head>
+<body>
+  <a class="skip" href="#inhalt">Zum Inhalt springen</a>
+  <header class="topbar"><div class="wrap topinner">
+    <a class="brand" href="#start" aria-label="PoWi Filmquiz, Startseite"><span class="brandmark" aria-hidden="true">▶</span> PoWi<span class="brandlight"> / Filmquiz</span></a>
+    <nav aria-label="Hauptnavigation"><a href="#start">Start</a><a href="#quiz">Quiz</a><a href="#auftraege">Aufträge</a></nav>
+  </div></header>
+  <main id="inhalt" tabindex="-1">
+    <section id="home">
+      <div class="hero"><div class="wrap hero-grid">
+        <div class="hero-copy"><p class="eyebrow"><span class="pulse"></span> Der Jahresrückblick</p>
+          <h1>Fieber<span class="titleline">traum<span class="year">2026</span></span></h1>
+          <p class="lede">Vom Ölpreis an der Zapfsäule bis zur Macht der KI. Was ist bei dir vom Jahresrückblick von Simplicissimus hängen geblieben?</p>
+          <a class="primary" id="start-quiz" href="#quiz">Quiz starten <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="film-shell" id="film"><div class="film-cap"><span><i></i> SIMPLICISSIMUS</span><span>28:17 MIN</span></div>
+          <div class="screen"><iframe id="player" width="560" height="315" src="https://www.youtube.com/embed/7HxkY_QPg7U?si=SIQJ0HQWlnVAUIg1" title="Simplicissimus – 2026 war so ein Fiebertraum" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen></iframe></div>
+          <div class="film-foot"><strong>2026 war so ein Fiebertraum</strong><a href="https://youtu.be/7HxkY_QPg7U" target="_blank" rel="noopener">Auf YouTube ↗</a></div>
+        </div>
+      </div></div>
+      <section id="auftraege" class="tasks-area" aria-labelledby="auftraege-h"><div class="wrap">
+        <div class="section-head"><div><p class="kicker">Gruppenarbeit</p><h2 id="auftraege-h" tabindex="-1">Vier Themen zur Wahl</h2></div><p class="section-note">Wählt einen Auftrag. Plant rund 25 Minuten für die Gruppenarbeit ein.</p></div>
+        <div id="task-grid" class="card-grid"></div>
+      </div></section>
+    </section>
+    <section id="quiz-view" class="workspace" hidden><div class="wrap narrow"><div id="quiz-panel"></div></div></section>
+    <section id="task-view" class="workspace" hidden><div class="wrap narrow"><div id="task-panel"></div></div></section>
+    <noscript>Für das interaktive Quiz und die Arbeitsaufträge muss JavaScript aktiviert sein.</noscript>
+  </main>
+  <footer><div class="wrap footer-inner"><span>Politik und Wirtschaft · Jahresrückblick 2026</span><a href="https://docs.google.com/document/d/1ZpEJkWrgwRLzPASVJTXyPGScL74xDuBp/edit" target="_blank" rel="noopener">Quellen des Filmteams ↗</a></div></footer>
+</body></html>
