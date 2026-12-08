@@ -97,7 +97,7 @@ function mountTeam(slot, task) {
       <button class="play-score" type="submit">Spielen</button>
     </div>
     <div class="score-result" aria-live="polite"></div>
-    <small class="game-note">Purer Zufall · nur zum Spaß</small>
+    <small class="game-note">Die wahre Magie der Liebe. 100% echt.</small>
   </form>`;
   const form = slot.querySelector("form");
   form.setAttribute("aria-label", "Dreierteam für " + task.title);
