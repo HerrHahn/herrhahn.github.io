@@ -3,7 +3,7 @@
 const get = id => document.getElementById(id);
 const videoURL = "https://www.youtube.com/embed/7HxkY_QPg7U?si=SIQJ0HQWlnVAUIg1";
 const storageKey = "powi-jahresrueckblick-2026-v1";
-const symbols = ["◒", "✳", "◍", "▤"];
+const symbols = ["◒", "✳", "◍", "▤", "☀", "⚽"];
 const blank = () => ({ index: 0, answers: Array(questions.length).fill(null), done: false });
 
 function loadProgress() {
@@ -38,10 +38,17 @@ function topOfPage() {
 }
 function workCards() {
   get("task-grid").innerHTML = tasks.map((t, i) => `
-    <a class="work-card ${t.color}" href="#auftrag/${i+1}">
+    <article class="topic-card ${t.color}">
+    <a class="work-card" href="#auftrag/${i+1}">
       <div class="card-top" aria-hidden="true"><span class="symbol">${symbols[i]}</span><span class="openmark">↗</span></div>
       <span class="tag">${t.tag}</span><h3>${t.title}</h3>
-    </a>`).join("");
+    </a>
+    <a class="tile-pdf" href="${t.pdf}" download aria-label="PDF für ${t.title} herunterladen">↓ Arbeitsblatt als PDF</a>
+    <div class="team-slot"></div>
+    </article>`).join("");
+  document.querySelectorAll(".team-slot").forEach((slot, index) => {
+    mountTeam(slot, tasks[index]);
+  });
 }
 
 function showTask(index) {
@@ -51,6 +58,7 @@ function showTask(index) {
     <article class="task-page ${t.color}">
       <div class="task-top"><span class="tag">${t.tag}</span><h1 tabindex="-1">${t.title}</h1></div>
       <div class="task-body"><p class="task-intro">${t.intro}</p>
+        <p class="sheet-action"><a class="primary task-download" href="${t.pdf}" download>↓ Arbeitsblatt herunterladen</a><small>PDF · 3 Seiten für Goodnotes oder Ausdruck</small></p>
         <p class="meta">Euer Ergebnis</p><p><strong>${t.product}</strong></p>
         <h2>So geht ihr vor</h2><ol class="step-list">${t.steps.map(s => "<li>"+s+"</li>").join("")}</ol>
         <h2>Passende Filmszenen</h2><div class="clips">${t.clips.map(([time,label]) => clipLink(time,label)).join("")}</div>
@@ -148,7 +156,8 @@ function showQuestion(focusHeading = false) {
 
 function route() {
   const hash = location.hash.slice(1) || "start";
-  const taskMatch = /^auftrag\/([1-4])$/.exec(hash);
+  const requestedTask = /^auftrag\/([1-9]\d*)$/.exec(hash);
+  const taskMatch = requestedTask && tasks[Number(requestedTask[1]) - 1] ? requestedTask : null;
   const clipMatch = /^film\/(\d{1,4})$/.exec(hash);
   const film = clipMatch && Number(clipMatch[1]) < 1697;
   const quiz = hash === "quiz";

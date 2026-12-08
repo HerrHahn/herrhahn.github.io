@@ -324,7 +324,8 @@ const tasks = [
       "Vergleicht die beiden Vorschläge aus Sicht einer Pendlerin auf dem Land und eines Haushalts ohne Auto. Prüft jeweils, wie schnell die Hilfe ankäme und wie zielgenau sie wäre.",
       "Schreibt eine begründete Empfehlung von 120–150 Wörtern. Nennt das stärkste Gegenargument und eine Bedingung, unter der ihr eure Entscheidung ändern würdet."
     ],
-    "share": "Stellt die Wirkungskette vor und verteidigt eure Empfehlung in zwei Minuten."
+    "share": "Stellt die Wirkungskette vor und verteidigt eure Empfehlung in zwei Minuten.",
+    "pdf": "arbeitsblaetter/tankrabatt.pdf"
   },
   {
     "tag": "Technologie & Macht",
@@ -347,7 +348,8 @@ const tasks = [
       "Bereitet drei Rollen vor: KI-Unternehmen, unabhängige Sicherheitsforschung und Bürgerrechtsorganisation. Formuliert pro Rolle ein Interesse, ein Argument und eine Rückfrage an eine andere Rolle.",
       "Spielt eine dreiminütige Anhörung. Formuliert am Ende einen konkreten Beschluss mit Prüfkriterium und Zuständigkeit. Begründet, wie ihr Sicherheit und Innovationsfreiheit gegeneinander abgewogen habt."
     ],
-    "share": "Spielt die Anhörung vor und lasst den Kurs über euren Beschluss abstimmen."
+    "share": "Spielt die Anhörung vor und lasst den Kurs über euren Beschluss abstimmen.",
+    "pdf": "arbeitsblaetter/ki-anhoerung.pdf"
   },
   {
     "tag": "Demokratie & Beteiligung",
@@ -370,7 +372,8 @@ const tasks = [
       "Wählt ein Anliegen für euren Ort. Entwerft eine Maßnahme, benennt eine zuständige Stelle und erklärt, wie ihr auch Jugendliche erreichen würdet, die bisher bei keiner Jugendversammlung waren.",
       "Schreibt einen kurzen Antrag mit Beschlussvorschlag, Begründung und einem überprüfbaren Erfolgskriterium. Formuliert einen Einwand und beantwortet ihn."
     ],
-    "share": "Tragt euren Antrag in 90 Sekunden vor. Der Kurs übernimmt die Rolle der Stadtverordneten und stellt eine Rückfrage."
+    "share": "Tragt euren Antrag in 90 Sekunden vor. Der Kurs übernimmt die Rolle der Stadtverordneten und stellt eine Rückfrage.",
+    "pdf": "arbeitsblaetter/jugendbeirat.pdf"
   },
   {
     "tag": "Medienanalyse",
@@ -397,6 +400,59 @@ const tasks = [
       "Wählt drei Themen aus dem Film und verteilt genau 60 Sekunden auf sie. Begründet die Gewichtung anhand von zwei Kriterien, etwa Zahl der Betroffenen, langfristige Folgen oder Nähe zu eurer Zielgruppe.",
       "Schreibt für diese Minute einen sprechbaren Text und probt mit der Stoppuhr. Nennt anschließend ein Thema, auf das ihr verzichtet habt, und erklärt, welches Bild vom Jahr dadurch entsteht."
     ],
-    "share": "Präsentiert euren Rückblick. Die anderen benennen die redaktionelle Entscheidung, die ihnen am stärksten aufgefallen ist."
+    "share": "Präsentiert euren Rückblick. Die anderen benennen die redaktionelle Entscheidung, die ihnen am stärksten aufgefallen ist.",
+    "pdf": "arbeitsblaetter/redaktion.pdf"
+  },
+  {
+    "tag": "Klimapolitik",
+    "title": "Worauf einigt sich der Klimagipfel?",
+    "product": "Ein ausgehandelter Klimabeschluss",
+    "color": "mint",
+    "clips": [
+      [
+        1215,
+        "Proteste und Klimafolgen"
+      ],
+      [
+        1254,
+        "Streit um den Antalya-Pakt"
+      ]
+    ],
+    "intro": "Euer Klimagipfel hat drei Delegierte. Ein Küstenstaat fordert Tempo, ein Ölexportland braucht neue Einnahmequellen und ein Industrieland soll den Umbau mitfinanzieren. Welchen Beschluss können alle drei vertreten?",
+    "steps": [
+      "Haltet fest, worüber die Staaten laut Film in Antalya stritten. Unterscheidet die Aussage des Films von den Interessen, die ihr für eure fiktiven Rollen annehmt.",
+      "Übernehmt je eine Delegation. Notiert für sie ein Ziel, eine rote Linie und ein Zugeständnis. Verhandelt anschließend über Ausstiegstempo, Finanzierung und Kontrolle.",
+      "Formuliert einen gemeinsamen Beschluss in drei Sätzen. Gebt an, wer was bis wann tun soll und woran sich Fortschritte messen lassen. Bleibt ein Punkt strittig, haltet den Dissens und seine Ursache fest."
+    ],
+    "share": "Verlest euren Beschluss. Jede Delegation erklärt in einem Satz, welchen Preis sie für den Kompromiss zahlt.",
+    "pdf": "arbeitsblaetter/klimagipfel.pdf"
+  },
+  {
+    "tag": "Sport & Wirtschaft",
+    "title": "Wem gehört die Fußball-WM?",
+    "product": "Ein Regelvorschlag für die nächste WM",
+    "color": "apricot",
+    "clips": [
+      [
+        665,
+        "Tickets und Turnierformat"
+      ],
+      [
+        698,
+        "Werbepausen und Halbzeitshow"
+      ],
+      [
+        720,
+        "Politik und FIFA"
+      ]
+    ],
+    "intro": "Ein Fanrat erhält drei Minuten Redezeit bei der FIFA. Ihr entscheidet, welche Regel für die nächste WM geändert werden soll.",
+    "steps": [
+      "Sucht im Rückblick zwei konkrete Beispiele für die Vermarktung der WM oder für politische Einflussnahme. Haltet zu jedem Beispiel die Filmminute fest und erklärt, wer davon profitieren könnte.",
+      "Betrachtet eines der Beispiele aus drei Perspektiven: Fans, Spielerinnen und Spieler sowie Veranstalter. Übernehmt je eine Perspektive und notiert ein Interesse und einen möglichen Konflikt mit einer anderen Seite.",
+      "Formuliert eine Regel, die sich bei der nächsten WM tatsächlich anwenden ließe. Prüft sie an eurem Beispiel und wägt einen Nachteil ab. Begründet in einem 90-Sekunden-Plädoyer, warum ihr sie trotzdem einführen würdet."
+    ],
+    "share": "Eine Person hält das Plädoyer. Die anderen beiden beantworten je eine Rückfrage aus Sicht der von ihnen vertretenen Gruppe.",
+    "pdf": "arbeitsblaetter/fussball-wm.pdf"
   }
 ];
