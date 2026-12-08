@@ -30,8 +30,50 @@ function drawTeamHeart(canvas, progress) {
   }
 }
 
+const loveMessages = new Map([
+  ["sophie", "Zum Glück keine Männer dabei."],
+  ["zoe", "Eine sportliche Paarung. Klimmzüge müssen drin sein."],
+  ["toni", "Toni regelt's!"],
+  ["lea", "Mit Lea läuft's!"],
+  ["alex", "Alex hat's im Griff, auch wenn es nicht um Autos geht."],
+  ["nikita", "Wenn man jetzt noch sehen würde, dass er trainiert, wäre der Score noch höher."],
+  ["marlon", "Mit Flo wäre der Score höher."],
+  ["flo", "Mit Marlon wäre der Score höher gewesen."],
+  ["valeria", "Perfect Match!"],
+  ["laura", "Perfect Match!"],
+  ["lars", "Lars Christmas ist im Liebesmodus."],
+  ["moritz", "Der Surferboy crashed den Score"],
+  ["felix", "Auch mit langen Hosen ein gutes Match."],
+  ["niclas", "Finger weg von Niclas, der hat ne Freundin!"],
+  ["mona", "Mit Mona sehen alle gut aus!"],
+  ["marcel", "So schnell wie sein Auto!"],
+  ["dragana", "Dragana passt zu allen."],
+  ["emily", "Emily ist immer ein tolles Match."]
+]);
+
+const floAliases = new Set(["florentine", "pepina", "pepina florentine"]);
+
+function normalizedName(name) {
+  return name.trim().replace(/\s+/gu, " ").normalize("NFKC").toLocaleLowerCase("de");
+}
+
 function nameKey(names) {
-  return JSON.stringify(names.map(name => name.trim().replace(/\s+/gu, " ").normalize("NFKC").toLocaleLowerCase("de")).sort());
+  return JSON.stringify(names.map(normalizedName).sort());
+}
+
+function showNameMessages(result, names) {
+  const shown = new Set();
+  for (const name of names) {
+    const normalized = normalizedName(name);
+    const key = floAliases.has(normalized) ? "flo" : normalized;
+    if (!loveMessages.has(key) || shown.has(key)) continue;
+    shown.add(key);
+    const message = document.createElement("p");
+    const label = document.createElement("b");
+    label.textContent = name;
+    message.append(label, document.createElement("br"), loveMessages.get(key));
+    result.append(message);
+  }
 }
 
 function mountTeam(slot, task) {
@@ -110,6 +152,7 @@ function mountTeam(slot, task) {
       pairs.append(row);
     }
     result.replaceChildren(caption, pairs);
+    showNameMessages(result, names);
     button.disabled = false;
     button.textContent = "Nochmal";
   }
