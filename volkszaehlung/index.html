@@ -143,8 +143,8 @@ footer a { display: inline-flex; gap: 6px; align-items: center; min-height: 44px
           <label>Dienststellung (optional)<input name="position" placeholder="z. B. Gerätewartin" maxlength="160" aria-describedby="position-help"></label>
           <small id="position-help">Deine Funktion, z. B. Gerätewartin, Jugendfeuerwehrwart oder stellvertretender Wehrführer. Ohne Funktion einfach leer lassen.</small>
         </fieldset>
-        <fieldset id="courses"><legend>Abgeschlossene Lehrgänge</legend>
-          <p class="course-hint">Kreuze alle Lehrgänge an, die du abgeschlossen hast. Wenn du noch keinen besucht hast, lass die Kästchen frei.</p>
+        <fieldset id="courses"><legend>Lehrgänge und Qualifikationen</legend>
+          <p class="course-hint">Kreuze deine abgeschlossenen Lehrgänge und Seminare an. Bei der JuLeiCa gib an, ob du aktuell eine gültige Karte hast. Wenn nichts zutrifft, lass die Kästchen frei.</p>
           <details class="course-group" open>
             <summary><span>Laufbahnlehrgänge</span><small class="group-count">0 von 8</small></summary>
             <div class="check-grid">              <label class="choice"><input type="checkbox" name="lehrgang" value="Grundlehrgang"><span>Grundlehrgang</span></label>
@@ -182,6 +182,49 @@ footer a { display: inline-flex; gap: 6px; align-items: center; min-height: 44px
               <label class="choice"><input type="checkbox" name="lehrgang" value="Motorkettensägenlehrgang"><span>Motorkettensägenlehrgang</span></label>
               <label class="choice"><input type="checkbox" name="lehrgang" value="Vorbeugender baul. Brandschutz"><span>Vorbeugender baul. Brandschutz</span></label>
               <label class="choice"><input type="checkbox" name="lehrgang" value="Katastrophenschutzlehrgänge"><span>Katastrophenschutzlehrgänge</span></label></div>
+          </details>
+          <details class="course-group">
+            <summary><span>Kinder- und Jugendfeuerwehr · JuLeiCa</span><small class="group-count">0 von 10</small></summary>
+            <div class="check-grid">              <label class="choice"><input type="checkbox" name="lehrgang" value="JuLeiCa – gültige Jugendleiter-Card"><span>JuLeiCa – gültige Jugendleiter-Card</span></label>
+              <label class="choice"><input type="checkbox" name="lehrgang" value="Jugendarbeit in der Feuerwehr (Kompaktlehrgang)"><span>Jugendarbeit in der Feuerwehr (Kompaktlehrgang)</span></label>
+              <label class="choice"><input type="checkbox" name="lehrgang" value="Arbeit mit Kindern unter 10 in der Feuerwehr (Kompaktlehrgang)"><span>Arbeit mit Kindern unter 10 in der Feuerwehr (Kompaktlehrgang)</span></label>
+              <label class="choice"><input type="checkbox" name="lehrgang" value="Grundlagen der Jugendarbeit (Einzelbaustein)"><span>Grundlagen der Jugendarbeit (Einzelbaustein)</span></label>
+              <label class="choice"><input type="checkbox" name="lehrgang" value="Grundlagen der Arbeit mit Kindern unter 10 (Einzelbaustein)"><span>Grundlagen der Arbeit mit Kindern unter 10 (Einzelbaustein)</span></label>
+              <label class="choice"><input type="checkbox" name="lehrgang" value="Rechte und Pflichten in der Kinder- und Jugendfeuerwehr (Einzelbaustein)"><span>Rechte und Pflichten in der Kinder- und Jugendfeuerwehr (Einzelbaustein)</span></label>
+              <label class="choice"><input type="checkbox" name="lehrgang" value="Kindeswohl schützen"><span>Kindeswohl schützen</span></label>
+              <label class="choice"><input type="checkbox" name="lehrgang" value="Schutzkonzepte für die Feuerwehr"><span>Schutzkonzepte für die Feuerwehr</span></label>
+              <label class="choice"><input type="checkbox" name="lehrgang" value="Unfallverhütung in der Jugendfeuerwehr"><span>Unfallverhütung in der Jugendfeuerwehr</span></label>
+              <label class="choice"><input type="checkbox" name="lehrgang" value="Wertungsrichter auf Kreis- und Stadtebene"><span>Wertungsrichter auf Kreis- und Stadtebene</span></label></div>
+          </details>
+          <details class="course-group">
+            <summary><span>Kreisausbildung Gießen</span><small class="group-count">0 von 12</small></summary>
+            <div class="check-grid">              <label class="choice"><input type="checkbox" name="lehrgang" value="Absturzsicherung"><span>Absturzsicherung</span></label>
+              <label class="choice"><input type="checkbox" name="lehrgang" value="Feuerwehrspezifische Erste Hilfe"><span>Feuerwehrspezifische Erste Hilfe</span></label>
+              <label class="choice"><input type="checkbox" name="lehrgang" value="Fahrberechtigung für Einsatzfahrzeuge (Feuerwehrführerschein)"><span>Fahrberechtigung für Einsatzfahrzeuge (Feuerwehrführerschein)</span></label>
+              <label class="choice"><input type="checkbox" name="lehrgang" value="Wärmebildkamera"><span>Wärmebildkamera</span></label>
+              <label class="choice"><input type="checkbox" name="lehrgang" value="Türöffnung (Module 1–3)"><span>Türöffnung (Module 1–3)</span></label>
+              <label class="choice"><input type="checkbox" name="lehrgang" value="Innenbrandbekämpfung und Einsatztraining"><span>Innenbrandbekämpfung und Einsatztraining</span></label>
+              <label class="choice"><input type="checkbox" name="lehrgang" value="Seminar Elektroantriebe (ASM)"><span>Seminar Elektroantriebe (ASM)</span></label>
+              <label class="choice"><input type="checkbox" name="lehrgang" value="Maschinelle Zugeinrichtung"><span>Maschinelle Zugeinrichtung</span></label>
+              <label class="choice"><input type="checkbox" name="lehrgang" value="Führungsnachwuchskompetenz (Baustein N)"><span>Führungsnachwuchskompetenz (Baustein N)</span></label>
+              <label class="choice"><input type="checkbox" name="lehrgang" value="Führungslehre – Persönlichkeit und Führungsverhalten (Baustein A)"><span>Führungslehre – Persönlichkeit und Führungsverhalten (Baustein A)</span></label>
+              <label class="choice"><input type="checkbox" name="lehrgang" value="Lagedarstellung und Lageführung mit ELW und Geobyte"><span>Lagedarstellung und Lageführung mit ELW und Geobyte</span></label>
+              <label class="choice"><input type="checkbox" name="lehrgang" value="Fachberatung Bevölkerungsinformation und Medienarbeit"><span>Fachberatung Bevölkerungsinformation und Medienarbeit</span></label></div>
+          </details>
+          <details class="course-group">
+            <summary><span>Hessische Landesfeuerwehrschule</span><small class="group-count">0 von 12</small></summary>
+            <div class="check-grid">              <label class="choice"><input type="checkbox" name="lehrgang" value="Leiter einer Feuerwehr (F VI)"><span>Leiter einer Feuerwehr (F VI)</span></label>
+              <label class="choice"><input type="checkbox" name="lehrgang" value="Ausbilder in der Feuerwehr"><span>Ausbilder in der Feuerwehr</span></label>
+              <label class="choice"><input type="checkbox" name="lehrgang" value="Atemschutzgeräteträger in der Brandsimulationsanlage"><span>Atemschutzgeräteträger in der Brandsimulationsanlage</span></label>
+              <label class="choice"><input type="checkbox" name="lehrgang" value="Technische Hilfeleistung – Lkw-Rettung (Fortbildungsseminar)"><span>Technische Hilfeleistung – Lkw-Rettung (Fortbildungsseminar)</span></label>
+              <label class="choice"><input type="checkbox" name="lehrgang" value="Brandbekämpfung und Hilfeleistung in Tunnelanlagen"><span>Brandbekämpfung und Hilfeleistung in Tunnelanlagen</span></label>
+              <label class="choice"><input type="checkbox" name="lehrgang" value="Instrukteur der Absturzsicherung"><span>Instrukteur der Absturzsicherung</span></label>
+              <label class="choice"><input type="checkbox" name="lehrgang" value="Ersteinsatz bei Waldbränden (Gruppenführung)"><span>Ersteinsatz bei Waldbränden (Gruppenführung)</span></label>
+              <label class="choice"><input type="checkbox" name="lehrgang" value="Einsatzleitung bei Waldbränden (Zug- und Verbandsführung)"><span>Einsatzleitung bei Waldbränden (Zug- und Verbandsführung)</span></label>
+              <label class="choice"><input type="checkbox" name="lehrgang" value="Instrukteur für Waldbrandbekämpfung"><span>Instrukteur für Waldbrandbekämpfung</span></label>
+              <label class="choice"><input type="checkbox" name="lehrgang" value="Grundlagenlehrgang der Stabsarbeit (Führungshilfspersonal)"><span>Grundlagenlehrgang der Stabsarbeit (Führungshilfspersonal)</span></label>
+              <label class="choice"><input type="checkbox" name="lehrgang" value="Einführung in die Stabsarbeit (Sachgebietsleitung)"><span>Einführung in die Stabsarbeit (Sachgebietsleitung)</span></label>
+              <label class="choice"><input type="checkbox" name="lehrgang" value="Gruppenführer PSNV-B"><span>Gruppenführer PSNV-B</span></label></div>
           </details>
         </fieldset>
         <button id="submit" class="primary" type="submit" disabled><span>Absenden ausprobieren</span><span aria-hidden="true">→</span></button>
