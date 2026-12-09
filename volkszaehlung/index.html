@@ -105,6 +105,7 @@ footer a { display: inline-flex; gap: 6px; align-items: center; min-height: 44px
 .hero-copy { position:relative; z-index:1; padding-right:24% }
 .vehicle-stripes { position:absolute; inset:0 0 0 auto; width:24%; opacity:.98; background:linear-gradient(115deg,transparent 0 34%,#9f0025 34% 50%,transparent 50% 55%,#dc0031 55% 72%,transparent 72% 77%,#aa0027 77% 100%) }
 @media(max-width:580px){.hero{min-height:0}.hero-copy{padding:21px 20px 20px}.vehicle-stripes{width:15%}.hero p{max-width:85%}}
+#member input:focus::placeholder { opacity: 0 }
 </style>
 </head>
 <body>
@@ -119,26 +120,26 @@ footer a { display: inline-flex; gap: 6px; align-items: center; min-height: 44px
     </div>
     <section class="sheet" id="entry" aria-labelledby="entry-title">
       <h2 id="entry-title">Deine Angaben</h2>
-      <p class="notice" id="mode"><strong>Vorschau mit Beispieldaten.</strong> Du kannst die Felder ändern und das Absenden ausprobieren. Deine Eingaben werden verworfen.</p>
+      <p class="notice" id="mode"><strong>Vorschau.</strong> Du kannst die Felder ausfüllen und das Absenden ausprobieren. Deine Eingaben werden verworfen.</p>
       <form id="member" method="dialog" autocomplete="off">
         <fieldset><legend>Name und Anschrift</legend>
           <div class="pair names">
-            <label>Nachname<input name="lastName" value="Muster" placeholder="z. B. Muster" required maxlength="80"></label>
-            <label>Vorname<input name="firstName" value="Kim" placeholder="z. B. Kim" required maxlength="80"></label>
+            <label>Nachname<input name="lastName" placeholder="z. B. Muster" required maxlength="80"></label>
+            <label>Vorname<input name="firstName" placeholder="z. B. Kim" required maxlength="80"></label>
           </div>
           <div class="pair street">
-            <label>Straße<input name="street" value="Musterweg" placeholder="z. B. Musterweg" required maxlength="120"></label>
-            <label>Hausnummer<input name="houseNumber" value="7a" placeholder="z. B. 7a" required maxlength="16"></label>
+            <label>Straße<input name="street" placeholder="z. B. Musterweg" required maxlength="120"></label>
+            <label>Hausnummer<input name="houseNumber" placeholder="z. B. 7a" required maxlength="16"></label>
           </div>
           <div class="pair city">
-            <label>PLZ<input name="zip" value="35305" placeholder="z. B. 35305" pattern="[0-9]{5}" maxlength="5" title="Fünfstellige Postleitzahl" inputmode="numeric" required></label>
-            <label>Wohnort<input name="city" value="Grünberg" placeholder="z. B. Grünberg" maxlength="100" required></label>
+            <label>PLZ<input name="zip" placeholder="z. B. 35305" pattern="[0-9]{5}" maxlength="5" title="Fünfstellige Postleitzahl" inputmode="numeric" required></label>
+            <label>Wohnort<input name="city" placeholder="z. B. Grünberg" maxlength="100" required></label>
           </div>
         </fieldset>
         <fieldset class="service"><legend>Führerschein und Feuerwehrdienst</legend>
-          <label>Aktueller Führerschein<input name="licence" value="B, BE" maxlength="100" required aria-describedby="licence-help"></label>
+          <label>Aktueller Führerschein<input name="licence" placeholder="z. B. B, BE" maxlength="100" required aria-describedby="licence-help"></label>
           <small id="licence-help">Gib deine gültigen Klassen an, z. B. B, BE, C, CE oder die alte Klasse 3. Auch „kein Führerschein“ ist möglich.</small>
-          <label>Dienstgrad<input name="rank" value="Oberfeuerwehrfrau" maxlength="100" required aria-describedby="rank-help"></label>
+          <label>Dienstgrad<input name="rank" placeholder="z. B. Oberfeuerwehrfrau" maxlength="100" required aria-describedby="rank-help"></label>
           <small id="rank-help">Zum Beispiel Feuerwehrmann, Oberfeuerwehrfrau oder Löschmeister.</small>
           <label>Dienststellung (optional)<input name="position" placeholder="z. B. Gerätewartin" maxlength="160" aria-describedby="position-help"></label>
           <small id="position-help">Deine Funktion, z. B. Gerätewartin, Jugendfeuerwehrwart oder stellvertretender Wehrführer. Ohne Funktion einfach leer lassen.</small>
