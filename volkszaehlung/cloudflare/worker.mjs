@@ -91,7 +91,7 @@ function expiryLabel(row) {
 }
 const headers = {
   "Cache-Control": "no-store, private", "X-Content-Type-Options": "nosniff",
-  "Referrer-Policy": "no-referrer", "X-Frame-Options": "DENY"
+  "Referrer-Policy": "same-origin", "X-Frame-Options": "DENY"
 };
 const videoId = "BjfLRTezqn4";
 const encoder = new TextEncoder();
