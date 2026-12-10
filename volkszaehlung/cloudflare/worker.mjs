@@ -18,6 +18,7 @@ const catalog = [
   "Techn. Hilfeleistung – Bahn II",
   "GABC-Einsatz",
   "Führer im GABC-Einsatz",
+  "GABC für Wehrführer",
   "Drehleitermaschinistenlehrgang",
   "Bootsführerlehrgang",
   "Kartenkundelehrgang",
