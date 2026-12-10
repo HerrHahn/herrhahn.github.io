@@ -321,9 +321,10 @@ form.addEventListener("submit", async event => {
   submit.querySelector("span").textContent = "Wird gespeichert …";
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 20000);
+  let result;
   try {
     const response = await fetch(apiBase + "/api/eintrag", {method:"POST", credentials:"omit", cache:"no-store", headers:{"Content-Type":"application/json"}, body:JSON.stringify({...data,id:attempt.id}),signal:controller.signal});
-    const result = await response.json();
+    result = await response.json();
     if (!response.ok || result.saved !== true) throw new Error(result.message || "Die Speicherung wurde nicht bestätigt.");
   } catch (error) {
     feedback.textContent = "Keine Speicherbestätigung. Bitte prüfe die Eingaben und versuche es erneut. " + (error.message || "");
@@ -344,13 +345,13 @@ form.addEventListener("submit", async event => {
   document.querySelector("#done-title").focus();
   const iframe = document.createElement("iframe");
   iframe.title = "Die Volkszählung – Video auf YouTube";
-  iframe.src = "https://www.youtube-nocookie.com/embed/BjfLRTezqn4";
+  iframe.src = "https://www.youtube-nocookie.com/embed/" + encodeURIComponent(result.videoId);
   iframe.referrerPolicy = "strict-origin-when-cross-origin";
   iframe.allow = "encrypted-media; picture-in-picture; web-share";
   iframe.allowFullscreen = true;
   player.replaceChildren(iframe);
   const link = document.querySelector("#video-link");
-  link.href = "https://www.youtube.com/watch?v=BjfLRTezqn4";
+  link.href = "https://www.youtube.com/watch?v=" + encodeURIComponent(result.videoId);
   link.hidden = false;
 });
 updateCounts();
