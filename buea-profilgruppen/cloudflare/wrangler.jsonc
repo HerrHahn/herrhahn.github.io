@@ -4,8 +4,29 @@
   "compatibility_date": "2026-09-01",
   "workers_dev": true,
   "preview_urls": false,
-  "observability": {"enabled":false},
-  "vars": {"FRONTEND_ORIGINS":"https://herrhahn.github.io","MODE":"demo"},
-  "d1_databases": [{"binding":"DB","database_name":"vbs-buea-profilgruppen"}],
-  "ratelimits": [{"name":"LIMIT","namespace_id":"31942","simple":{"limit":15,"period":60}}]
+  "observability": {
+    "enabled": false
+  },
+  "vars": {
+    "FRONTEND_ORIGINS": "https://herrhahn.github.io",
+    "MODE": "demo"
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "vbs-buea-profilgruppen",
+      "database_id": "0bd2d223-0b4d-41ab-88b4-d89212f95d90",
+      "jurisdiction": "eu"
+    }
+  ],
+  "ratelimits": [
+    {
+      "name": "LIMIT",
+      "namespace_id": "31942",
+      "simple": {
+        "limit": 15,
+        "period": 60
+      }
+    }
+  ]
 }
