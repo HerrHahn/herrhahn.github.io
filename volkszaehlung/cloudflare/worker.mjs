@@ -65,7 +65,11 @@ const catalog = [
   "Instrukteur für Waldbrandbekämpfung",
   "Grundlagenlehrgang der Stabsarbeit (Führungshilfspersonal)",
   "Einführung in die Stabsarbeit (Sachgebietsleitung)",
-  "Gruppenführer PSNV-B"
+  "Gruppenführer PSNV-B",
+  "Kettensägenlehrgang in Kassel",
+  "Kettensägen-Seminar auf Kreisebene",
+  "Fortbildung für FF-Sanitäter – Herz-Lungen-Wiederbelebung (HLW)",
+  "Fortbildung für FF-Sanitäter – Besondere Einsatzlagen"
 ];
 const tables = [
   "CREATE TABLE IF NOT EXISTS meldungen (\n  id TEXT PRIMARY KEY,\n  firstName TEXT NOT NULL, lastName TEXT NOT NULL,\n  street TEXT NOT NULL, houseNumber TEXT NOT NULL,\n  zip TEXT NOT NULL, city TEXT NOT NULL\n)",
