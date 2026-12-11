@@ -1,5 +1,5 @@
-import {normalize,validate,validPlan,settings} from '../schema.mjs';
-const schema=['CREATE TABLE IF NOT EXISTS registrations (id TEXT PRIMARY KEY NOT NULL,payload TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)','CREATE TABLE IF NOT EXISTS planning (id INTEGER PRIMARY KEY CHECK(id=1),version INTEGER NOT NULL DEFAULT 0,plan TEXT)','INSERT OR IGNORE INTO planning (id) VALUES (1)'];
+import {normalize,validate,validPlan,settings,reviewStates} from '../schema.mjs';
+const schema=['CREATE TABLE IF NOT EXISTS registrations (id TEXT PRIMARY KEY NOT NULL,payload TEXT NOT NULL,created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)','CREATE TABLE IF NOT EXISTS planning (id INTEGER PRIMARY KEY CHECK(id=1),version INTEGER NOT NULL DEFAULT 0,plan TEXT)','CREATE TABLE IF NOT EXISTS intake_reviews (registration_id TEXT PRIMARY KEY NOT NULL REFERENCES registrations(id), state TEXT NOT NULL, version INTEGER NOT NULL)','INSERT OR IGNORE INTO planning (id) VALUES (1)'];
 let initialized;
 async function ensureSchema(db){if(!initialized)initialized=db.batch(schema.map(sql=>db.prepare(sql))).catch(err=>{initialized=undefined;throw err;});await initialized;}
 async function authorized(request,secret){
@@ -33,11 +33,20 @@ export default {async fetch(req,env){
    if(!inserted.meta.changes){const retried=await env.DB.prepare('SELECT payload FROM registrations WHERE id=?').bind(input.id).first();if(retried?.payload===payload)return reply({saved:true});return reply({error:retried?'conflict':'full'},retried?409:429);}
    return reply({saved:true},201);
   }
-  if(url.pathname!=='/api/plan')return reply({error:'not-found'},404);
+  if(!['/api/plan','/api/review'].includes(url.pathname))return reply({error:'not-found'},404);
   if(!await authorized(req,env.ADMIN_KEY))return reply({error:'unauthorized'},401);
+  if(url.pathname==='/api/review'){
+   if(req.method!=='PUT')return reply({error:'method'},405);
+   const item=await body(req);
+   if(!item||typeof item.id!=='string'||!Number.isSafeInteger(item.version)||item.version<0||!reviewStates.includes(item.state))return reply({error:'invalid'},422);
+   const result=item.version===0
+     ?await env.DB.prepare('INSERT OR IGNORE INTO intake_reviews(registration_id,state,version) SELECT id,?,1 FROM registrations WHERE id=?').bind(item.state,item.id).run()
+     :await env.DB.prepare('UPDATE intake_reviews SET state=?,version=version+1 WHERE registration_id=? AND version=?').bind(item.state,item.id,item.version).run();
+   return result.meta.changes?reply({version:item.version+1}):reply({error:'changed'},409);
+  }
   if(req.method==='GET'){
-   const [roster,plan]=await env.DB.batch([env.DB.prepare('SELECT id,payload FROM registrations ORDER BY created_at,id'),env.DB.prepare('SELECT version,plan FROM planning WHERE id=1')]);
-   const rows=roster.results.map(r=>({...JSON.parse(r.payload),id:r.id}));const state=plan.results[0];
+   const [roster,plan]=await env.DB.batch([env.DB.prepare('SELECT r.id,r.payload,v.state,v.version FROM registrations r LEFT JOIN intake_reviews v ON v.registration_id=r.id ORDER BY r.created_at,r.id'),env.DB.prepare('SELECT version,plan FROM planning WHERE id=1')]);
+   const rows=roster.results.map(r=>({...JSON.parse(r.payload),id:r.id,review:r.state||'received',reviewVersion:r.version||0}));const state=plan.results[0];
    return reply({rows,count:rows.length,version:state.version,...(state.plan?JSON.parse(state.plan):{groups:settings(),placed:{}})});
   }
   if(req.method==='PUT'){

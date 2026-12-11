@@ -9,3 +9,5 @@ CREATE TABLE IF NOT EXISTS planning (
   plan TEXT
 );
 INSERT OR IGNORE INTO planning (id) VALUES (1);
+
+CREATE TABLE IF NOT EXISTS intake_reviews (registration_id TEXT PRIMARY KEY NOT NULL REFERENCES registrations(id), state TEXT NOT NULL, version INTEGER NOT NULL);

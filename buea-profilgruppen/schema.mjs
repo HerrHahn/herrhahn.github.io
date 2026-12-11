@@ -1,29 +1,92 @@
 export const profiles = ['food','metal','social','wood','logistics'];
-export const degrees = ['none','hsa','qhsa','msa','qmsa','other'];
+export const degrees = ['none','vocational','hsa','qhsa','msa','qmsa','other'];
 export const goals = ['hsa','qhsa','msa','qmsa','fhr','abi','undecided','other'];
-export const steps = [['first','last','birthday','birthplace','town','nationality','religion'],['school','english','degree','goal','application'],['profile','profile2','profile3','club']];
+export const areas = ['technicalArea','socialArea','businessArea'];
+export const reviewStates = ['received','checking','missingDocs','reviewed'];
+export const labels = ['person','family','education','choice','checkData'];
+const familyFields = id => ['Role','First','Last','Address','Street','Zip','Town','Mail','PhoneOK','Mobile','Phone'].map(suffix => id+suffix);
+export const steps = [
+  ['first','last','birthName','birthday','birthplace','birthCountry','gender','nationality','religion','street','zip','town','contactOK','email','mobile','phone'],
+  ['familyCount',...familyFields('g1'),...familyFields('g2')],
+  ['school','schoolTown','primaryEntry','preclass','preEntry','english','degree','expected','goal','application'],
+  ['area1','area2','area3','profile','profile2','profile3','club'],
+  []
+];
 export const fields = steps.flat();
-export const optional = ['religion','nationality','club'];
-export const sample = {first:'Mika',last:'Muster',birthday:'2010-03-16',birthplace:'Musterstadt',town:'Beispieldorf',nationality:'deutsch',religion:'',school:'Beispielschule',english:'5',degree:'hsa',goal:'msa',application:'no',profile:'wood',profile2:'metal',profile3:'logistics',club:'Eintracht Frankfurt'};
-export function validate(data, today=new Date().toISOString().slice(0,10)) {
-  if (!data || typeof data !== 'object') return fields;
-  return fields.filter(key=>{
-    const v=data[key];
-    if(typeof v!=='string' || v.trim().length>100) return true;
-    if(!v.trim()) return !optional.includes(key);
-    if(key==='application')return !['yes','no'].includes(v);
-    if(key==='degree')return !degrees.includes(v);
-    if(key==='goal')return !goals.includes(v);
-    if(['profile','profile2','profile3'].includes(key)){const ix=['profile','profile2','profile3'].indexOf(key);return !profiles.includes(v)||['profile','profile2','profile3'].slice(0,ix).some(k=>data[k]===v);}
-    if(key==='english')return !/^(?:[0-9]|1[0-5])$/.test(v);
-    if(key==='birthday'){
+export const ranks = [['area1','area2','area3'],['profile','profile2','profile3']];
+export const picks = {gender:['female','male','diverse','noEntry'],degree:degrees,expected:degrees,goal:goals,
+  preclass:['attended','notAttended'],...Object.fromEntries(ranks.flatMap((keys,i)=>keys.map(k=>[k,i?profiles:areas])))};
+export const flags = ['contactOK','g1PhoneOK','g2PhoneOK','application'];
+export const optional = ['birthName','religion','club','email','mobile','phone','g1Mail','g2Mail','g1Mobile','g2Mobile','g1Phone','g2Phone',...flags];
+export const dates = ['birthday','primaryEntry','preEntry'];
+export const todayInHesse = () => new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Berlin'}).format(new Date());
+export function minor(data,today=todayInHesse()){
+  if(typeof data?.birthday!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(data.birthday))return false;
+  const [year,month,day]=data.birthday.split('-');
+  return today < `${Number(year)+18}-${month}-${day}`;
+}
+export function optionsFor(k,d,today=todayInHesse()){
+  if(k==='familyCount')return minor(d,today)?['oneContact','twoContacts']:['noContact','oneContact','twoContacts'];
+  if(k.endsWith('Role'))return minor(d,today)?['mother','father','guardian']:['contactPerson'];
+  if(k.endsWith('Address'))return ['sameAddress','differentAddress'];
+  return picks[k];
+}
+export function visible(k,d){
+  if(['email','mobile','phone'].includes(k))return d.contactOK==='yes';
+  if(k==='preEntry')return d.preclass==='attended';
+  const m=/^(g[12])(.*)$/.exec(k);
+  if(!m)return true;
+  const [,id,suffix]=m;
+  if(!['oneContact','twoContacts'].includes(d.familyCount)||(id==='g2'&&d.familyCount!=='twoContacts'))return false;
+  if(['Street','Zip','Town'].includes(suffix))return d[id+'Address']==='differentAddress';
+  if(['Mobile','Phone'].includes(suffix))return d[id+'PhoneOK']==='yes';
+  return true;
+}
+export function blank(){
+  return Object.fromEntries(fields.map(k=>[k,flags.includes(k)?'no':'']));
+}
+export function normalize(data){
+  const values=Object.fromEntries(fields.map(k=>[k,typeof data?.[k]==='string'?data[k].trim():flags.includes(k)?'no':'']));
+  for(const k of fields)if(!visible(k,values))values[k]='';
+  return values;
+}
+export const sample=normalize({...blank(), first:'Mika',last:'Muster',birthday:'2010-03-16',birthplace:'Musterstadt',birthCountry:'Deutschland',
+  gender:'noEntry',nationality:'deutsch',street:'Musterweg 12',zip:'36341',town:'Lauterbach',familyCount:'twoContacts',
+  g1Role:'mother',g1First:'Andrea',g1Last:'Muster',g1Address:'sameAddress',g1Mail:'andrea@example.invalid',
+  g2Role:'father',g2First:'Alex',g2Last:'Muster',g2Address:'sameAddress',
+  school:'Beispielschule',schoolTown:'Musterstadt',primaryEntry:'2016-08-30',preclass:'notAttended',english:'5',degree:'none',expected:'hsa',goal:'msa',
+  area1:'technicalArea',area2:'socialArea',area3:'businessArea',profile:'wood',profile2:'metal',profile3:'logistics',club:'Eintracht Frankfurt'});
+export function isOptional(k,data,today=todayInHesse()){
+  if(k==='g1Mail'&&minor(data,today)&&!(data.familyCount==='twoContacts'&&typeof data.g2Mail==='string'&&data.g2Mail.trim()))return false;
+  return optional.includes(k);
+}
+export function validate(data,today=todayInHesse()){
+  if(!data||typeof data!=='object'||Array.isArray(data))return fields;
+  return fields.filter(k=>{
+    if(!visible(k,data))return false;
+    const raw=data[k];
+    if(raw==null||raw==='')return !isOptional(k,data,today);
+    if(typeof raw!=='string'||raw.length>140||/[\u0000-\u001f]/.test(raw))return true;
+    const v=raw.trim();
+    if(!v)return !isOptional(k,data,today);
+    if(flags.includes(k))return !['yes','no'].includes(v);
+    const opts=optionsFor(k,data,today);
+    if(opts&&!opts.includes(v))return true;
+    const group=ranks.find(keys=>keys.includes(k));
+    if(group&&group.slice(0,group.indexOf(k)).some(other=>v===data[other]))return true;
+    if(dates.includes(k)){
       if(!/^\d{4}-\d{2}-\d{2}$/.test(v)||v<'1900-01-01'||v>today)return true;
-      const d=new Date(v+'T12:00:00Z');return !Number.isFinite(d.getTime())||d.toISOString().slice(0,10)!==v;
+      const d=new Date(v+'T12:00:00Z');
+      if(!Number.isFinite(d.getTime())||d.toISOString().slice(0,10)!==v)return true;
+      if(k!=='birthday' && v<=data.birthday)return true;
+      if(k==='preEntry' && data.primaryEntry && v>data.primaryEntry)return true;
     }
-    return /[\u0000-\u001f]/.test(v);
+    if(k==='english')return !/^(?:[0-9]|1[0-5])$/.test(v);
+    if(k==='email'||k.endsWith('Mail'))return !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+    if(k==='phone'||k==='mobile'||/Phone$|Mobile$/.test(k))return !/^\+?[0-9 ()/.-]{3,30}$/.test(v)||v.replace(/\D/g,'').length<3;
+    return false;
   });
 }
-export function normalize(data) { return Object.fromEntries(fields.map(k=>[k,String(data[k]??'').trim()])); }
 export function demoRows() {
   const first=['Lina','Amir','Alex','Jona','Mia','Robin','Sam','Daria','Eli','Romy','Kian','Lou','Toni','Nika','Jan','Maja','Elif','Leon'];
   const mix=['food','wood','social','metal','logistics','social','wood','food','metal','wood','social','food','logistics','wood','metal','social','food','logistics'];

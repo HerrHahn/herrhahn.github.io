@@ -1,5 +1,5 @@
-# BÜA-Profilgruppen der Vogelsbergschule Lauterbach
-Das Smartphone-Formular und die Gruppenplanung unterstützen Deutsch, Arabisch (RTL) und Ukrainisch. Der öffentliche Dummy startet mit fiktiven Musterdaten in drei Schritten. Die Beispielverwaltung verwendet fiktive Datensätze. In der lokalen Testfassung stehen eigene Testeingaben in diesem Browsertab zur Verfügung.
+# BÜA-Aufnahme und Profilgruppen der Vogelsbergschule Lauterbach
+Das Smartphone-Formular und die Gruppenplanung unterstützen Deutsch, Arabisch (RTL) und Ukrainisch. Der öffentliche Dummy startet mit fiktiven Musterdaten in fünf Schritten. Die Beispielverwaltung verwendet fiktive Datensätze. In der lokalen Testfassung stehen eigene Testeingaben in diesem Browsertab zur Verfügung.
 
 ## Cloudflare
 Der Worker in `cloudflare/` nimmt Anmeldungen entgegen. Eine eigene D1-Datenbank speichert Einträge und Gruppeneinteilung. Die Verwaltung benötigt einen separaten zufälligen Zugangsschlüssel. Dieser wird ausschließlich beim Worker als Secret gesetzt und im Browser nur bis zum Verlassen der Verwaltung im Arbeitsspeicher gehalten. Der öffentliche Beispielbereich liest keine zentralen Anmeldungen.
@@ -10,3 +10,15 @@ Der Worker in `cloudflare/` nimmt Anmeldungen entgegen. Eine eigene D1-Datenbank
 
 ## Planung
 Die Abteilungsleitung legt Gruppenzahl und Platzanzahl je Schwerpunkt fest. Der Vorschlag berücksichtigt drei verschiedene Pflichtwünsche in ihrer Rangfolge sowie die Kapazität. Zuerst wird die Zahl der Zuteilungen innerhalb der drei Wünsche maximiert, dann die Zahl der Erstwünsche, danach die der Zweitwünsche. Gleichartige Gruppen werden nach Auslastung gefüllt. Bei Platzmangel bleiben Lernende zur Entscheidung offen. Manuelle Zuordnungen sind bis zur Platzgrenze möglich. Ein gespeicherter Plan ist mit Versions- und Bestandsprüfung vor gegenseitigem Überschreiben geschützt.
+
+## Betrieb auf einem Schulserver
+Der Dienst in `server/start.mjs` liefert die Oberfläche und dieselbe Aufnahme-API unter einer Schuladresse aus. Er benötigt Node.js 24 mit dem eingebauten SQLite-Modul, einen Dienstbenutzer mit Schreibrecht auf ein privates Datenverzeichnis und einen HTTPS-Reverse-Proxy. Der Code kann aus GitHub bezogen werden. Zur Laufzeit werden keine GitHub- oder Cloudflare-Dienste benötigt.
+
+Dem Dienst `DATA_DIR` (absoluter Pfad außerhalb des Webroots), `ADMIN_KEY` (zufälliges Geheimnis ab 28 Zeichen) und `PUBLIC_ORIGIN` (öffentliche Adresse ohne Pfad) als Umgebungsvariablen über die Serververwaltung mitgeben. Aus diesem Projektordner mit `node server/start.mjs` starten. `PORT` ist standardmäßig 3000. Der Dienst bindet an 127.0.0.1. Der Reverse-Proxy terminiert TLS und überschreibt X-Real-IP. Die Anwendung wird im Stammverzeichnis einer eigenen (Sub-)Domain ausgeliefert. Im Repository und in öffentlichen Verzeichnissen haben Datenbank, Schlüssel und Sicherungen keinen Platz. Für konsistente Sicherungen die SQLite-Backup-Funktion nutzen. Löschung und Wiederherstellung einschließlich Sicherungen im Betriebskonzept festlegen.
+
+Standardmäßig läuft der Server im Testmodus. Für den Schulbetrieb eine eigene Instanz mit leerem Datenverzeichnis, HTTPS-Adresse und explizitem `MODE=live` verwenden. Die Schule legt vor der Freischaltung Zuständigkeiten, Berechtigungen, Datenschutzhinweise und Löschfristen fest. Der eingebettete Verwaltungsschlüssel ist ein gemeinsames Geheimnis. Für den Regelbetrieb können Schulträger und IT für die Verwaltungs-API zusätzlich persönliche Dienstkonten mit MFA am Reverse-Proxy vorschalten. Die öffentlichen Routen für die Aufnahme bleiben ohne Anmeldecode. Der QR-Code für den GitHub-Dummy verweist weiterhin ausschließlich auf den Dummy.
+
+## Aufnahme
+Die digitale Erfassung orientiert sich am BÜA-Bewerbungsbogen der Vogelsbergschule vom 24.09.2026. Lernende geben bei Minderjährigkeit alle Sorgeberechtigten an. Erwachsene können Ansprechpersonen angeben. Unterschriften und Nachweise werden über das schulische Bewerbungsverfahren eingeholt. Der Antragseingang ist keine Aufnahmeentscheidung. Die drei beruflichen Lernbereiche des Bogens werden getrennt von den fünf Profilen für die interne Gruppenplanung erfasst.
+
+Die Abteilungsleitung kann nach Namen oder Bearbeitungsstand filtern und jeden Vorgang auf „Eingegangen“, „In Prüfung“, „Unterlagen fehlen“ oder „Prüfung abgeschlossen“ setzen. Die gefilterte Liste kann mit allen erfassten Feldern als CSV für die weitere Bearbeitung heruntergeladen werden. Die Schul-IT legt fest, wo solche Exporte geschützt verarbeitet und wieder gelöscht werden. Bestehende Einträge bleiben lesbar. Neue Stammdaten werden nicht aus alten Einträgen abgeleitet. Unterschriften, Zeugnisse und medizinische Nachweise werden von dieser Anwendung nicht hochgeladen.
