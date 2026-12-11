@@ -1,6 +1,6 @@
-import {profiles,labels,ranks,dates,flags,optionsFor,minor,visible,todayInHesse,blank,reviewStates,steps,fields,isOptional,sample,normalize,validate,settings,propose,demoRows,validPlan} from './schema.mjs';
-import {languages,translate} from './lang.mjs';
-import {apiOrigin} from './config.mjs';
+import {profiles,labels,ranks,dates,flags,optionsFor,minor,visible,todayInHesse,blank,reviewStates,steps,fields,isOptional,sample,normalize,validate,settings,propose,demoRows,validPlan} from './schema.mjs?v=aufnahme-1';
+import {languages,translate} from './lang.mjs?v=aufnahme-1';
+import {apiOrigin} from './config.mjs?v=aufnahme-1';
 const main=document.querySelector('main'), langSelect=document.querySelector('#lang');
 const key='vbs-buea-demo-v1';
 const $=(s,root=main)=>root.querySelector(s);
