@@ -4,7 +4,7 @@ const chapters = [
   { id: "ablauf", title: "Exam format", desc: "Read the official guidance in German. Find out who speaks when and how your work is assessed.", icon: "clock", accent: "#32625a", wash: "#e1eee7" },
   { id: "training", title: "Speaking practice", desc: "Try six role plays. Ask follow-up questions and make a decision together.", icon: "talk", accent: "#71552e", wash: "#f4ead2" },
   { id: "quiz", title: "The story quiz", desc: "Answer 45 questions on Orwell, Kureishi, and Smith to unlock your reading pack.", icon: "book", accent: "#554d80", wash: "#eae7f4" },
-  { id: "muster", title: "Mock exam", desc: "Download two role sheets with picture prompts and rehearse a full exam.", icon: "file", accent: "#3d617a", wash: "#e4edf1" },
+  { id: "muster", title: "Communication Excellence Training", desc: "Week 51 · 14–20 December 2026. Choose one of three mock exams and practice with a partner.", icon: "file", accent: "#3d617a", wash: "#e4edf1" },
   { id: "partner", title: "Exam partners", desc: "Choose your exam partner and register together.", icon: "rings", accent: "#803f56", wash: "#f3e5e9" }
 ];
 const icons = {
