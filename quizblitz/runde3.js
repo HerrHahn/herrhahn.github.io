@@ -1,5 +1,5 @@
 const winterQuiz={
- title:'11 BG · Runde 3',
+ title:'Runde 3',
  text:`[Gym & Fitnessstudio]
 Auf eurem Trainingsplan stehen „Squats“. Welche Übung ist das auf Deutsch? | Kniebeugen.
 Beim Bankdrücken fragt jemand, ob ihr kurz „spotten“ könnt. Was sollt ihr tun? | Die Person sichern und bei Bedarf beim Anheben oder Ablegen der Hantel helfen.

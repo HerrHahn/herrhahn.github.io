@@ -4,7 +4,7 @@ const colors=['Rot','Blau','Grün','Gelb','Lila'], tones=['#ff5757','#50acff','#
 const fallback=i=>'Team '+colors[i];
 const api='https://quizblitz-buzzer.hahny0815.workers.dev/';
 const home='https://herrhahn.github.io/quizblitz/';
-const bg11={"title":"11 BG · Das Jahresquiz 2026","text":"[Jahresrückblick 2026]\nWer besiegte Argentinien im WM-Finale 2026 mit 1:0 nach Verlängerung? | Spanien\nMailand teilte sich den Namen der Olympischen Winterspiele 2026 mit welchem Wintersportort? | Cortina d’Ampezzo. „Cortina“ zählt.\nIm Januar führte dieses Land den Euro ein. Im Mai gewann DARA für das Land den ESC. Welches Land ist gesucht? | Bulgarien. Der Siegertitel hieß „Bangaranga“.\nVier Menschen flogen im April weiter von der Erde weg als je zuvor. Wie hieß ihre Mission und welchen Himmelskörper umrundeten sie? | Artemis II und der Mond\nIn fünf Bundesländern wurde 2026 das Landesparlament neu gewählt. Nennt vier davon. | Vier aus Baden-Württemberg, Rheinland-Pfalz, Sachsen-Anhalt, Berlin und Mecklenburg-Vorpommern.\n[Die USA]\nDie US-Flagge hat 50 Sterne und 13 Streifen. Wofür stehen die Streifen? | Für die 13 ursprünglichen britischen Kolonien, aus denen die USA hervorgingen.\nIhr fahrt von Seattle auf dem Landweg nach Alaska. Durch welches Land müsst ihr fahren und wie heißt seine Hauptstadt? | Kanada und Ottawa\nAm 4. Juli 2026 feierten die USA ihren 250. Geburtstag. Welches Dokument wurde am 4. Juli 1776 verabschiedet? | Die Unabhängigkeitserklärung (Declaration of Independence)\nKalifornien hat viel mehr Einwohner als Wyoming. In welcher Kammer des US-Kongresses haben beide gleich viele Sitze und wie viele sind es jeweils? | Im Senat. Jeder Bundesstaat hat zwei Sitze.\nBei der Präsidentschaftswahl steht es im Electoral College 269 zu 269. Welche Kammer wählt dann den Präsidenten und wie viele Stimmen hat Kalifornien dabei? | Das Repräsentantenhaus. Jeder Bundesstaat hat bei dieser Wahl eine Stimme, auch Kalifornien.\n[Großbritannien]\nVon welchem Landesteil Großbritanniens ist Edinburgh die Hauptstadt? | Edinburgh ist die Hauptstadt Schottlands.\nIhr seht eine weiß-grüne Flagge mit einem roten Drachen. Für welchen britischen Landesteil weht sie? | Wales\nIhr fliegt von London nach Belfast. Warum verlasst ihr Großbritannien, aber nicht das Vereinigte Königreich? | Belfast liegt in Nordirland. Es gehört zum Vereinigten Königreich, liegt aber auf der Insel Irland.\nDer Brexit hatte zwei entscheidende Termine. In welchem Jahr stimmten die Briten darüber ab und in welchem Jahr verließ das Land die EU? | Referendum 2016, EU-Austritt 2020.\nIm britischen Unterhaus stimmen gleich viele Abgeordnete mit „Aye“ und „No“. Welches Amt hat die Person, die jetzt den Ausschlag gibt? | Der Speaker of the House of Commons (Parlamentspräsident des Unterhauses).\n[Bundesliga 2026/27]\nWelcher Verein ging nach dem 14. Spieltag als Tabellenführer in die Winterpause? | Bayer 04 Leverkusen mit 31 Punkten.\nGegen welchen Gegner gewann der FC Bayern das Eröffnungsspiel dieser Saison mit 5:1? | VfB Stuttgart\nWelcher Verein aus dem Saarland gewann sein allererstes Bundesligaspiel mit 3:2 gegen Leverkusen? | Die SV Elversberg\nEintracht Frankfurt kassierte am letzten Spieltag vor Weihnachten vier Gegentore. Gegen wen spielte die Eintracht und wie lautete der Endstand? | Bayer Leverkusen gewann mit 4:1 gegen Eintracht Frankfurt.\nBayern hatte nach 14 Spielen erst einmal verloren und 29 Punkte. Wie viele Siege und wie viele Unentschieden waren das? | 8 Siege und 5 Unentschieden. Das ergibt 24 + 5 = 29 Punkte.\n[VBS Lauterbach]\nEin Paket soll an unsere Schule. Welche Straße und welche Hausnummer schreibt ihr auf das Etikett? | Lindenstraße 115\nWelche beiden Fachrichtungen bietet die Vogelsbergschule im Beruflichen Gymnasium an? | Wirtschaft und Umwelttechnik\nWer leitet die Abteilung, zu der euer Berufliches Gymnasium gehört? Nennt Vor- und Nachnamen. | Bettina Kreuzer, Leiterin der Abteilung IV.\nZwei Lernende des BG machten 2026 ein Praktikum im spanischen Cáceres. Welches EU-Programm ermöglichte ihnen den Aufenthalt? | Erasmus+\nDie VBS ist seit 2012 eine „SBS“. Wofür stehen die drei Buchstaben? | Selbstständige Berufliche Schule"};
+const bg11={"title":"Das Jahresquiz 2026","text":"[Jahresrückblick 2026]\nWer besiegte Argentinien im WM-Finale 2026 mit 1:0 nach Verlängerung? | Spanien\nMailand teilte sich den Namen der Olympischen Winterspiele 2026 mit welchem Wintersportort? | Cortina d’Ampezzo. „Cortina“ zählt.\nIm Januar führte dieses Land den Euro ein. Im Mai gewann DARA für das Land den ESC. Welches Land ist gesucht? | Bulgarien. Der Siegertitel hieß „Bangaranga“.\nVier Menschen flogen im April weiter von der Erde weg als je zuvor. Wie hieß ihre Mission und welchen Himmelskörper umrundeten sie? | Artemis II und der Mond\nIn fünf Bundesländern wurde 2026 das Landesparlament neu gewählt. Nennt vier davon. | Vier aus Baden-Württemberg, Rheinland-Pfalz, Sachsen-Anhalt, Berlin und Mecklenburg-Vorpommern.\n[Die USA]\nDie US-Flagge hat 50 Sterne und 13 Streifen. Wofür stehen die Streifen? | Für die 13 ursprünglichen britischen Kolonien, aus denen die USA hervorgingen.\nIhr fahrt von Seattle auf dem Landweg nach Alaska. Durch welches Land müsst ihr fahren und wie heißt seine Hauptstadt? | Kanada und Ottawa\nAm 4. Juli 2026 feierten die USA ihren 250. Geburtstag. Welches Dokument wurde am 4. Juli 1776 verabschiedet? | Die Unabhängigkeitserklärung (Declaration of Independence)\nKalifornien hat viel mehr Einwohner als Wyoming. In welcher Kammer des US-Kongresses haben beide gleich viele Sitze und wie viele sind es jeweils? | Im Senat. Jeder Bundesstaat hat zwei Sitze.\nBei der Präsidentschaftswahl steht es im Electoral College 269 zu 269. Welche Kammer wählt dann den Präsidenten und wie viele Stimmen hat Kalifornien dabei? | Das Repräsentantenhaus. Jeder Bundesstaat hat bei dieser Wahl eine Stimme, auch Kalifornien.\n[Großbritannien]\nVon welchem Landesteil Großbritanniens ist Edinburgh die Hauptstadt? | Edinburgh ist die Hauptstadt Schottlands.\nIhr seht eine weiß-grüne Flagge mit einem roten Drachen. Für welchen britischen Landesteil weht sie? | Wales\nIhr fliegt von London nach Belfast. Warum verlasst ihr Großbritannien, aber nicht das Vereinigte Königreich? | Belfast liegt in Nordirland. Es gehört zum Vereinigten Königreich, liegt aber auf der Insel Irland.\nDer Brexit hatte zwei entscheidende Termine. In welchem Jahr stimmten die Briten darüber ab und in welchem Jahr verließ das Land die EU? | Referendum 2016, EU-Austritt 2020.\nIm britischen Unterhaus stimmen gleich viele Abgeordnete mit „Aye“ und „No“. Welches Amt hat die Person, die jetzt den Ausschlag gibt? | Der Speaker of the House of Commons (Parlamentspräsident des Unterhauses).\n[Bundesliga 2026/27]\nWelcher Verein ging nach dem 14. Spieltag als Tabellenführer in die Winterpause? | Bayer 04 Leverkusen mit 31 Punkten.\nGegen welchen Gegner gewann der FC Bayern das Eröffnungsspiel dieser Saison mit 5:1? | VfB Stuttgart\nWelcher Verein aus dem Saarland gewann sein allererstes Bundesligaspiel mit 3:2 gegen Leverkusen? | Die SV Elversberg\nEintracht Frankfurt kassierte am letzten Spieltag vor Weihnachten vier Gegentore. Gegen wen spielte die Eintracht und wie lautete der Endstand? | Bayer Leverkusen gewann mit 4:1 gegen Eintracht Frankfurt.\nBayern hatte nach 14 Spielen erst einmal verloren und 29 Punkte. Wie viele Siege und wie viele Unentschieden waren das? | 8 Siege und 5 Unentschieden. Das ergibt 24 + 5 = 29 Punkte.\n[VBS Lauterbach]\nEin Paket soll an unsere Schule. Welche Straße und welche Hausnummer schreibt ihr auf das Etikett? | Lindenstraße 115\nWelche beiden Fachrichtungen bietet die Vogelsbergschule im Beruflichen Gymnasium an? | Wirtschaft und Umwelttechnik\nWer leitet die Abteilung, zu der euer Berufliches Gymnasium gehört? Nennt Vor- und Nachnamen. | Bettina Kreuzer, Leiterin der Abteilung IV.\nZwei Lernende des BG machten 2026 ein Praktikum im spanischen Cáceres. Welches EU-Programm ermöglichte ihnen den Aufenthalt? | Erasmus+\nDie VBS ist seit 2012 eine „SBS“. Wofür stehen die drei Buchstaben? | Selbstständige Berufliche Schule"};
 const sample={title:'Allgemeinwissen',text:`[Geografie]
 Wie heißt die Hauptstadt von Frankreich? | Paris
 Auf welchem Kontinent liegt Kenia? | Afrika
@@ -60,6 +60,12 @@ const newest=published.at(-1).set;
 const requested=phone?null:new URLSearchParams(location.search).get('set');
 const direct=requested==='aktuell'?newest:published.find(entry=>entry.id===requested)?.set;
 const last=JSON.parse(sessionStorage.getItem('qb-play')||'null');
+// Keep existing games and locally saved copies of the published quizzes usable.
+for(const copy of [last?.set,...saved]){
+ if(!copy)continue;
+ const old=published.find(({set})=>copy.title==='11 BG · '+set.title&&copy.text===set.text);
+ if(old)copy.title=old.set.title
+}
 const untouched=last&&!last.current&&!last.done.length&&!last.points.some(Boolean)&&(last.set.text===sample.text||published.slice(0,-1).some(({set})=>set.text===last.set.text))&&!last.chosen;
 let game=last&&!untouched&&(!direct||(last.set.text===direct.text&&last.set.title===direct.title))?last:{set:direct||saved[0]||newest,points:[0,0,0,0,0],done:[]};
 if(direct)history.replaceState(null,'',location.pathname);
@@ -260,6 +266,9 @@ function firstTeam(){
 function exclusive(){
  return !!game.current&&!game.show&&game.phase==='first'
 }
+function shouldPlay(){
+ return game.current&&!game.show&&state.winner<0&&state.blocked!==31&&(!exclusive()||Date.now()<game.deadline)
+}
 function onBoard(){
  return !game.current&&game.done.length<questions.length
 }
@@ -293,11 +302,14 @@ function countdown(){
  $('seconds').textContent=seconds+' s';
  $('clock').style.setProperty('--remaining',remaining/TURN_MS);
  $('clock').classList.toggle('urgent',seconds<=3);
- if(!remaining&&!busy&&(!room||startedOK||expired)){
-  unlock();
+ if(!remaining){
+  // The host can still award the first team points until they explicitly open the buzzers.
+  silence();
+  $('turnLabel').textContent='Weiter am Zug · ';
+  $('wrong').textContent='Buzzer freigeben';
   return
  }
- turnTimer=setTimeout(countdown,remaining?Math.min(remaining,75):90)
+ turnTimer=setTimeout(countdown,Math.min(remaining,75))
 }
 async function unlock(){
  if(!exclusive()||busy)return;
@@ -307,7 +319,7 @@ async function unlock(){
   game.phase='open';game.deadline=null;question()
  });
  if(exclusive()&&game.current===q){
-  turnTimer=setTimeout(countdown,650)
+  countdown()
  }
 }
 function deduct(i){
@@ -366,12 +378,12 @@ function question(){
  let status='';
  if(i>=0){
   status='<strong style="--team:'+tones[i]+'">'+artwork(glyphs[i])+
-   (first?'Am Zug · ':buzzed?'Gebuzzert · ':'Antwort · ')+teamLabel(i)+'</strong>'
+   (first?'<span id="turnLabel">Am Zug · </span>':buzzed?'Gebuzzert · ':'Antwort · ')+teamLabel(i)+'</strong>'
  }else if(show)status='Aufgelöst';
  else if(all)status='Alle Teams haben geantwortet';
  else if(room&&!expired)status=state.blocked?'Buzzer frei für die übrigen Teams':'Buzzer frei für alle';
  else status='Für einen Buzzer unten auf das Team tippen';
- const clock=first?'<div id="clock" role="timer" aria-label="Zeit bis zur Buzzerfreigabe"><b id="seconds">'+(TURN_MS/1000)+' s</b></div>':'<span></span>';
+ const clock=first?'<div id="clock" role="timer" aria-label="Verbleibende Denkzeit"><b id="seconds">'+(TURN_MS/1000)+' s</b></div>':'<span></span>';
  const mark=i>=0?'<button id="correct" class="gold">Richtig · +'+q.value+'</button>':'';
  let reject='';
  if(first)reject='<button id="wrong">Falsch · Buzzer freigeben</button>';
@@ -391,7 +403,7 @@ function question(){
  if($('wrong'))$('wrong').onclick=()=>show?finish(-1,false,buzzed?i:-1):ruleWrong(i);
  if($('release'))$('release').onclick=()=>control('reset',()=>{game.manual=null;question()});
  if($('reveal'))$('reveal').onclick=reveal;
- if(!show&&w<0&&!all)play();else silence();
+ if(shouldPlay())play();else silence();
  persist();score();
  if(first)countdown()
 }
@@ -459,7 +471,7 @@ function hostUI(){
  $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{msg('Vollbild ist in diesem Browser nicht verfügbar.')}};
  $('sound').onclick=()=>{
   enabled=!enabled;localStorage.setItem('qb-muted',enabled?'0':'1');toggleIcon();
-  if(enabled){audioReady();effect([69,76]);if(game.current&&!game.show&&state.winner<0)play()}else silence()
+  if(enabled){audioReady();effect([69,76]);if(shouldPlay())play()}else silence()
  };
  toggleIcon();
  const current=game.current;

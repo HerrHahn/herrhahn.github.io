@@ -1,6 +1,6 @@
 // Built-in quiz. The flag references survive an editor export and re-import.
 const challenge={
- title:'11 BG · Runde 2',
+ title:'Runde 2',
  text:`[Games]
 Jason und Lucia ziehen 2026 durch den fiktiven US-Bundesstaat Leonida. Wie heißt das Spiel? | Grand Theft Auto VI (GTA 6)
 Ein Minecraft-Entwickler vertauschte beim Modellieren die Maße eines Tiers. Daraus entstand der Creeper. Welches Tier sollte es werden? | Ein Schwein.

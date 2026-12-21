@@ -7,13 +7,13 @@ Die Startseite verlinkt auf das zuletzt veröffentlichte Fragenset. Eigene Sets 
 1. Öffne das Spielbrett am Beamer. Unter **Fragensets** kannst du ein Set anlegen, bearbeiten oder importieren. **Speichern & spielen** startet eine frische Partie.
 2. Unter **Teams verbinden** bekommt jedes Team einen eigenen QR-Code. Ein Klick vergrößert den Code. Pro Team ein Gerät verwenden. Auf dem Handy einen Spitznamen wählen oder den Farbnamen behalten. Der Link funktioniert ohne Konto. Vor der nächsten Klasse mit **Neue Codes** den Raum wechseln.
 3. Team Rot beginnt. Nach jedem abgeschlossenen Feld geht das erste Antwortrecht reihum an Blau, Grün, Gelb, Lila und wieder Rot. **Zurück** lässt das Feld und das erste Antwortrecht unverändert.
-4. Ab dem Einblenden der Frage hat das angezeigte Team 20 Sekunden Zeit für eine mündliche Antwort. Mit **Richtig** erhält es den Feldwert. Bei **Falsch** oder nach Ablauf der Zeit werden alle fünf Buzzer freigegeben. Für den ersten Versuch ohne Buzzer gibt es keinen Abzug. Die Spielleitung muss das Spielbrett geöffnet lassen.
+4. Mit jeder Frage starten 20 Sekunden Denkzeit. Bei 0 Sekunden verstummt die Musik. Das Team bleibt am Zug und kann seine Antwort beenden. Mit **Richtig** erhält es weiterhin den Feldwert. Erst **Buzzer freigeben** öffnet die Frage für alle Teams. Während des Countdowns geht das mit **Falsch · Buzzer freigeben**. Für den ersten Versuch ohne Buzzer gibt es keinen Abzug. Die Spielleitung muss das Spielbrett geöffnet lassen.
 5. Das erste gültige Signal am Server erhält das Antwortrecht. Bei **Falsch · −100** verliert das Team genau 100 Punkte, auch unter null, und setzt für den Rest der Frage aus. Die anderen Teams können erneut buzzern. **Alle freigeben** löst die Sperren bei einem Fehlklick. Punkte lassen sich auf dem Spielfeld über den Teamnamen korrigieren.
 6. **Lösung zeigen** beendet die Buzzerphase. Die letzte Antwort lässt sich noch werten. **Neues Spiel** setzt Punkte und Felder zurück und behält die Teamnamen und Codes. Ohne verbundene Spielrunde kann die Spielleitung nach der Freigabe einen Tastendruck über die Teamleiste simulieren.
 
-[11 BG · Runde 3](https://herrhahn.github.io/quizblitz/?set=runde3) enthält 25 Fragen rund um Fitness, Beauty, den Vogelsbergkreis, Gastro und Minijobs sowie die Weihnachtszeit. Die Bildfragen verwenden die Kürzel `{Hantel}` und `{Tiegel}` am Anfang der Frage.
+[Runde 3](https://herrhahn.github.io/quizblitz/?set=runde3) enthält 25 Fragen rund um Fitness, Beauty, den Vogelsbergkreis, Gastro und Minijobs sowie die Weihnachtszeit. Die Bildfragen verwenden die Kürzel `{Hantel}` und `{Tiegel}` am Anfang der Frage.
 
-[11 BG · Runde 2](https://herrhahn.github.io/quizblitz/?set=runde2) enthält fünf Kategorien mit je fünf Fragen. Die Flaggen sind als Vektorgrafiken in der Website hinterlegt. Das [Jahresquiz](https://herrhahn.github.io/quizblitz/?set=11bg) bleibt verfügbar.
+[Runde 2](https://herrhahn.github.io/quizblitz/?set=runde2) enthält fünf Kategorien mit je fünf Fragen. Die Flaggen sind als Vektorgrafiken in der Website hinterlegt. Das [Jahresquiz](https://herrhahn.github.io/quizblitz/?set=11bg) bleibt verfügbar.
 
 ## Eigene Fragen
 
