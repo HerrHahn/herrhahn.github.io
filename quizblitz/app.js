@@ -39,7 +39,7 @@ function parse(text){
  for(const [index,line] of text.split(/\r?\n/).entries()){
   const raw=line.trim();if(!raw)continue;
   if(/^\[.+\]$/.test(raw)){cat=raw.slice(1,-1).trim();continue}
-  let cells=raw.split(raw.includes('\t')?'\t':'|').map(x=>x.trim());
+  let cells=(line.includes('\t')?line.split('\t'):raw.split('|')).map(x=>x.trim());
   if(cells.length===3){if(cells[0]==='Kategorie'&&cells[1]==='Frage')continue;cat=cells.shift()}
   if(!cat||!cells[0]||cells.length>2)throw Error('Zeile '+(index+1)+' prüfen. Schreibe [Kategorie] über die Fragen oder verwende drei Spalten.');
   if(!groups.has(cat))groups.set(cat,[]);
@@ -59,9 +59,11 @@ let room=phone?{id:hash[2],token:hash[3]}:JSON.parse(sessionStorage.getItem('qb-
 const blank=()=>({rev:0,active:0,winner:-1,blocked:0,online:[],cycle:0});
 let state=blank(),busy=false,failed=false,expired=false,pollTimer,heartbeat=0,pending=false;
 let dialog=$('modal'),noticeTimer,editing=false;
+dialog.addEventListener('close',()=>{if($('notice'))document.body.append($('notice'))});
 function name(i){return state['n'+i]||fallback(i)}
 function persist(){sessionStorage.setItem('qb-play',JSON.stringify(game))}
 function msg(text){
+ (dialog.open?dialog:document.body).append($('notice'));
  $('notice').textContent=text;$('notice').hidden=false;clearTimeout(noticeTimer);
  noticeTimer=setTimeout(()=>$('notice').hidden=true,4100);
 }
@@ -93,7 +95,7 @@ function statusLine(){
 }
 function connectionError(e){
  expired=e.message==='404';failed=true;
- if(phone)showPhone();else{statusLine();if(game.current)silence()}
+ if(phone)showPhone();else{statusLine();if(game.current)silence();if(expired)score()}
 }
 function later(ms){
  clearTimeout(pollTimer);
@@ -127,7 +129,7 @@ async function control(action,after){
 }
 async function connect(){
  if(busy)return;
- if(room&&!expired){codes();later(0);return}
+ if(room&&!expired&&Date.now()<room.expires){codes();later(0);return}
  busy=true;
  $('join').disabled=true;
  try{
@@ -139,6 +141,7 @@ async function connect(){
 }
 function modal(title,body,wide=false){
  dialog.className=wide?'wide':'';
+ document.body.append($('notice'));
  dialog.innerHTML='<div class="top"><h2 id="modalTitle">'+title+'</h2><button class="square" id="dismiss" aria-label="Schließen">×</button></div>'+body;
  $('dismiss').onclick=()=>dialog.close();
  if(!dialog.open)dialog.showModal()
@@ -173,7 +176,7 @@ function score(){
   el.classList.toggle('long',name(i).length>10);
   el.querySelector('b').textContent=name(i);
   el.querySelector('strong').textContent=game.points[i];
-  el.title=name(i)+' · '+(state.online[i]?'verbunden':'Punkte anpassen');
+  el.title=name(i)+' · '+(state.online[i]?'verbunden · ':'')+'Punkte anpassen';
   if($('online'+i))$('online'+i).textContent=state.online[i]?'✓ '+(state['n'+i]||'Verbunden'):'Wartet auf Scan'
  })
 }
@@ -184,13 +187,18 @@ function adjust(i){
  modal(esc(name(i)),'<form id="points"><label>Punktestand<input id="number" type="number" required min="0" max="99999" value="'+game.points[i]+'"></label><div class="actions"><button class="gold">Speichern</button></div></form>');
  $('points').onsubmit=e=>{e.preventDefault();game.points[i]=+$('number').value;persist();score();dialog.close()}
 }
+function topic(cat,i){
+ const k=cat.toLowerCase();
+ const j=[/geogra|erde|welt|euro|länd|länder|world|geogr|landeskunde/,/geschichte|history|politik|politic|po.?wi|demokr|staat/,/natur|physi|chem|bio|scien|technik/,/engl|deutsch|sprache|voca|gramm|language|franz|spanisch/,/film|kino|musik|music|movie|serien|media/].findIndex(re=>re.test(k));
+ return topics[j<0?5:j]
+}
 function board(){
  silence();persist();$('join').disabled=$('edit').disabled=false;
  $('setname').textContent=game.set.title;
  $('progress').textContent=game.done.length+' / '+questions.length+' gespielt';
  const area=$('board');area.className='grid';area.style.setProperty('--cols',groups.length);
  const rows=Math.max(...groups.map(a=>a.length));area.style.setProperty('--rows',rows);
- area.innerHTML=groups.map((g,i)=>'<div class="category">'+artwork(topics[i])+'<span>'+esc(g[0].cat)+'</span></div>').join('');
+ area.innerHTML=groups.map((g,i)=>'<div class="category">'+artwork(topic(g[0].cat,i))+'<span>'+esc(g[0].cat)+'</span></div>').join('');
  for(let j=0;j<rows;j++)for(const g of groups){
   let q=g[j];if(!q){area.insertAdjacentHTML('beforeend','<div class="empty"></div>');continue}
   const tile=document.createElement('button');tile.className='tile';tile.disabled=game.done.includes(q.id);
@@ -223,7 +231,7 @@ function question(){
  area.innerHTML='<div class="qtop"><button id="back" class="plain">Zurück</button><b>'+esc(q.cat)+' · '+q.value+' Punkte</b><span></span></div>'+
  '<div class="text"><h1 class="'+(q.q.length>105?'small':'')+'">'+esc(q.q)+'</h1>'+
  (show?'<p>'+esc(q.a||'Keine Lösung hinterlegt')+'</p>':'')+'</div>'+
- '<div class="buzz" role="status">'+(w>=0?'<strong style="--team:'+tones[w]+'">'+artwork(glyphs[w])+esc(name(w))+' hat gebuzzert!</strong>':show?'Aufgelöst':all?'Alle Teams haben geantwortet':room&&!expired?'Buzzer frei': 'Für eine richtige Antwort unten ein Team wählen')+'</div>'+
+ '<div class="buzz" role="status">'+(w>=0?'<strong style="--team:'+tones[w]+'">'+artwork(glyphs[w])+(state['n'+w]?esc(name(w))+' · ':'')+fallback(w)+' hat gebuzzert!</strong>':show?'Aufgelöst':all?'Alle Teams haben geantwortet':room&&!expired?'Buzzer frei': 'Für eine richtige Antwort unten ein Team wählen')+'</div>'+
  '<div class="actions">'+(w>=0?'<button id="correct" class="gold">Richtig · +'+q.value+'</button>'+(!show?'<button id="wrong">Falsch · weiter</button>':''):'')+
  (!show&&q.a?'<button id="reveal">Lösung zeigen</button>':'')+
  (!show&&(w>=0||state.blocked)?'<button id="release">Alle freigeben</button>':'')+
@@ -336,7 +344,7 @@ function showPhone(){
  const ready=!failed&&startedOK&&state.active&&w<0&&!blocked;
  $('who').textContent=name(team);
  $('call').textContent=expired?'Spiel beendet':failed?'Offline':!startedOK?'Verbinden …':!state.active?'Bereit':w===team?'Ihr seid dran!':blocked?'Gesperrt':w>=0?'Stopp':pending?'…':'BUZZ!';
- $('hint').textContent=expired?'Scanne einen aktuellen Code.':failed?'Verbinde erneut …':!startedOK?'':!state.active?'Wartet auf die nächste Frage.':w===team?'Gebt jetzt eure Antwort.':blocked?'Nächste Frage abwarten.':w>=0?name(w)+' antwortet.':'Irgendwo auf den Bildschirm tippen';
+ $('hint').textContent=expired?'Scanne einen aktuellen Code.':failed?'Verbinde erneut …':!startedOK?'':!state.active?'Wartet auf die nächste Frage.':w===team?'Gebt jetzt eure Antwort.':blocked?'Nächste Frage abwarten.':w>=0?'Am Zug · '+name(w):'Irgendwo auf den Bildschirm tippen';
  $('pad').classList.toggle('live',!!ready);
  $('rename').hidden=!startedOK||!!state.active||failed;
  if(state.active&&editing)dialog.close();
