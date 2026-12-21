@@ -55,12 +55,12 @@ const hash=location.hash.match(/^#([0-4])([a-f0-9]{32})([a-f0-9]{32})$/);
 const team=hash?Number(hash[1]):-1,phone=team>=0;
 let saved=JSON.parse(localStorage.getItem('qb-sets')||'[]');
 // Append future releases here in publication order. The permanent link follows the last entry.
-const published=[{id:'11bg',set:bg11},{id:'runde2',set:challenge}];
+const published=[{id:'11bg',set:bg11},{id:'runde2',set:challenge},{id:'runde3',set:winterQuiz}];
 const newest=published.at(-1).set;
 const requested=phone?null:new URLSearchParams(location.search).get('set');
 const direct=requested==='aktuell'?newest:published.find(entry=>entry.id===requested)?.set;
 const last=JSON.parse(sessionStorage.getItem('qb-play')||'null');
-const untouched=last&&!last.current&&!last.done.length&&!last.points.some(Boolean)&&(last.set.text===sample.text||last.set.text===bg11.text)&&!last.chosen;
+const untouched=last&&!last.current&&!last.done.length&&!last.points.some(Boolean)&&(last.set.text===sample.text||published.slice(0,-1).some(({set})=>set.text===last.set.text))&&!last.chosen;
 let game=last&&!untouched&&(!direct||(last.set.text===direct.text&&last.set.title===direct.title))?last:{set:direct||saved[0]||newest,points:[0,0,0,0,0],done:[]};
 if(direct)history.replaceState(null,'',location.pathname);
 let groups=parse(game.set.text),questions=groups.flat();
@@ -207,7 +207,7 @@ function adjust(i){
 }
 function topic(cat,i){
  const k=cat.toLowerCase();
- const symbol={'games':'🎮','flaggen':'🏁','promi-gossip':'📸','weltkriege':'📜'}[k];
+ const symbol={'games':'🎮','flaggen':'🏁','promi-gossip':'📸','weltkriege':'📜','gym & fitnessstudio':'💪','beautyprodukte':'💄','vogelsbergkreis':'🌋','gastro & minijobs':'🍽️','weihnachtszeit':'🎄'}[k];
  if(typeof symbol==='string')return '<text x="32" y="51" font-size="49" text-anchor="middle">'+symbol+'</text>';
  if(k==='ukraine')return '<g transform="rotate(-7 32 32)"><path fill="#0057b7" d="M2 12h60v20H2z"/><path fill="#ffd700" d="M2 32h60v20H2z"/></g>';
  if(k==='die usa')return topics[1];
@@ -379,7 +379,7 @@ function question(){
  else if(show&&i>=0)reject='<button id="wrong">Falsch · 0 Punkte</button>';
  const noAnswer=i<0||(!show&&first);
  area.innerHTML='<div class="qtop"><button id="back" class="plain">Zurück</button><b>'+esc(q.cat)+' · '+q.value+' Punkte</b>'+clock+'</div>'+
- '<div class="text">'+renderPrompt(q.q,show)+(show?'<p>'+esc(q.a||'Keine Lösung hinterlegt')+'</p>':'')+'</div>'+
+ '<div class="text">'+quizPrompt(q.q,show)+(show?'<p>'+esc(q.a||'Keine Lösung hinterlegt')+'</p>':'')+'</div>'+
  '<div class="buzz" role="status">'+status+'</div>'+
  '<div class="actions">'+mark+reject+
  (!show&&q.a?'<button id="reveal">Lösung zeigen</button>':'')+
