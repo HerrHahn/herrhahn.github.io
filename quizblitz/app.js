@@ -252,7 +252,7 @@ function results(){
  modal('Endstand',order.map(i=>'<div class="rank" style="--team:'+tones[i]+'">'+artwork(glyphs[i])+esc(name(i))+'<strong>'+game.points[i]+'</strong></div>').join('')+'<div class="actions"><button id="again" class="gold">Noch einmal spielen</button></div>');
  $('again').onclick=()=>{dialog.close();newGame(game.set)}
 }
-const TURN_MS=10000,BUZZ_PENALTY=100;
+const TURN_MS=20000,BUZZ_PENALTY=100;
 let turnTimer,feedbackTimer;
 function firstTeam(){
  return game.done.length%colors.length
@@ -371,7 +371,7 @@ function question(){
  else if(all)status='Alle Teams haben geantwortet';
  else if(room&&!expired)status=state.blocked?'Buzzer frei für die übrigen Teams':'Buzzer frei für alle';
  else status='Für einen Buzzer unten auf das Team tippen';
- const clock=first?'<div id="clock" role="timer" aria-label="Zeit bis zur Buzzerfreigabe"><b id="seconds">10 s</b></div>':'<span></span>';
+ const clock=first?'<div id="clock" role="timer" aria-label="Zeit bis zur Buzzerfreigabe"><b id="seconds">'+(TURN_MS/1000)+' s</b></div>':'<span></span>';
  const mark=i>=0?'<button id="correct" class="gold">Richtig · +'+q.value+'</button>':'';
  let reject='';
  if(first)reject='<button id="wrong">Falsch · Buzzer freigeben</button>';
