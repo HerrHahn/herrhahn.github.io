@@ -4,6 +4,7 @@ const colors=['Rot','Blau','Grün','Gelb','Lila'], tones=['#ff5757','#50acff','#
 const fallback=i=>'Team '+colors[i];
 const api='https://quizblitz-buzzer.hahny0815.workers.dev/';
 const home='https://herrhahn.github.io/quizblitz/';
+const bg11={"title":"11 BG · Das Jahresquiz 2026","text":"[Jahresrückblick 2026]\nWer besiegte Argentinien im WM-Finale 2026 mit 1:0 nach Verlängerung? | Spanien\nMailand teilte sich den Namen der Olympischen Winterspiele 2026 mit welchem Wintersportort? | Cortina d’Ampezzo. „Cortina“ zählt.\nIm Januar führte dieses Land den Euro ein. Im Mai gewann DARA für das Land den ESC. Welches Land ist gesucht? | Bulgarien. Der Siegertitel hieß „Bangaranga“.\nVier Menschen flogen im April weiter von der Erde weg als je zuvor. Wie hieß ihre Mission und welchen Himmelskörper umrundeten sie? | Artemis II und der Mond\nIn fünf Bundesländern wurde 2026 das Landesparlament neu gewählt. Nennt vier davon. | Vier aus Baden-Württemberg, Rheinland-Pfalz, Sachsen-Anhalt, Berlin und Mecklenburg-Vorpommern.\n[Die USA]\nDie US-Flagge hat 50 Sterne und 13 Streifen. Wofür stehen die Streifen? | Für die 13 ursprünglichen britischen Kolonien, aus denen die USA hervorgingen.\nIhr fahrt von Seattle auf dem Landweg nach Alaska. Durch welches Land müsst ihr fahren und wie heißt seine Hauptstadt? | Kanada und Ottawa\nAm 4. Juli 2026 feierten die USA ihren 250. Geburtstag. Welches Dokument wurde am 4. Juli 1776 verabschiedet? | Die Unabhängigkeitserklärung (Declaration of Independence)\nKalifornien hat viel mehr Einwohner als Wyoming. In welcher Kammer des US-Kongresses haben beide gleich viele Sitze und wie viele sind es jeweils? | Im Senat. Jeder Bundesstaat hat zwei Sitze.\nBei der Präsidentschaftswahl steht es im Electoral College 269 zu 269. Welche Kammer wählt dann den Präsidenten und wie viele Stimmen hat Kalifornien dabei? | Das Repräsentantenhaus. Jeder Bundesstaat hat bei dieser Wahl eine Stimme, auch Kalifornien.\n[Großbritannien]\nVon welchem Landesteil Großbritanniens ist Edinburgh die Hauptstadt? | Edinburgh ist die Hauptstadt Schottlands.\nIhr seht eine weiß-grüne Flagge mit einem roten Drachen. Für welchen britischen Landesteil weht sie? | Wales\nIhr fliegt von London nach Belfast. Warum verlasst ihr Großbritannien, aber nicht das Vereinigte Königreich? | Belfast liegt in Nordirland. Es gehört zum Vereinigten Königreich, liegt aber auf der Insel Irland.\nDer Brexit hatte zwei entscheidende Termine. In welchem Jahr stimmten die Briten darüber ab und in welchem Jahr verließ das Land die EU? | Referendum 2016, EU-Austritt 2020.\nIm britischen Unterhaus stimmen gleich viele Abgeordnete mit „Aye“ und „No“. Welches Amt hat die Person, die jetzt den Ausschlag gibt? | Der Speaker of the House of Commons (Parlamentspräsident des Unterhauses).\n[Bundesliga 2026/27]\nWelcher Verein ging nach dem 14. Spieltag als Tabellenführer in die Winterpause? | Bayer 04 Leverkusen mit 31 Punkten.\nGegen welchen Gegner gewann der FC Bayern das Eröffnungsspiel dieser Saison mit 5:1? | VfB Stuttgart\nWelcher Verein aus dem Saarland gewann sein allererstes Bundesligaspiel mit 3:2 gegen Leverkusen? | Die SV Elversberg\nEintracht Frankfurt kassierte am letzten Spieltag vor Weihnachten vier Gegentore. Gegen wen spielte die Eintracht und wie lautete der Endstand? | Bayer Leverkusen gewann mit 4:1 gegen Eintracht Frankfurt.\nBayern hatte nach 14 Spielen erst einmal verloren und 29 Punkte. Wie viele Siege und wie viele Unentschieden waren das? | 8 Siege und 5 Unentschieden. Das ergibt 24 + 5 = 29 Punkte.\n[VBS Lauterbach]\nEin Paket soll an unsere Schule. Welche Straße und welche Hausnummer schreibt ihr auf das Etikett? | Lindenstraße 115\nWelche beiden Fachrichtungen bietet die Vogelsbergschule im Beruflichen Gymnasium an? | Wirtschaft und Umwelttechnik\nWer leitet die Abteilung, zu der euer Berufliches Gymnasium gehört? Nennt Vor- und Nachnamen. | Bettina Kreuzer, Leiterin der Abteilung IV.\nZwei Lernende des BG machten 2026 ein Praktikum im spanischen Cáceres. Welches EU-Programm ermöglichte ihnen den Aufenthalt? | Erasmus+\nDie VBS ist seit 2012 eine „SBS“. Wofür stehen die drei Buchstaben? | Selbstständige Berufliche Schule"};
 const sample={title:'Allgemeinwissen',text:`[Geografie]
 Wie heißt die Hauptstadt von Frankreich? | Paris
 Auf welchem Kontinent liegt Kenia? | Afrika
@@ -53,7 +54,11 @@ function parse(text){
 const hash=location.hash.match(/^#([0-4])([a-f0-9]{32})([a-f0-9]{32})$/);
 const team=hash?Number(hash[1]):-1,phone=team>=0;
 let saved=JSON.parse(localStorage.getItem('qb-sets')||'[]');
-let game=JSON.parse(sessionStorage.getItem('qb-play')||'null')||{set:saved[0]||sample,points:[0,0,0,0,0],done:[]};
+const direct=!phone&&new URLSearchParams(location.search).get('set')==='11bg';
+const last=JSON.parse(sessionStorage.getItem('qb-play')||'null');
+const untouched=last&&!last.current&&!last.done.length&&!last.points.some(Boolean)&&last.set.text===sample.text&&!last.chosen;
+let game=last&&!untouched&&(!direct||last.set.text===bg11.text)?last:{set:direct?bg11:(saved[0]||bg11),points:[0,0,0,0,0],done:[]};
+if(direct)history.replaceState(null,'',location.pathname);
 let groups=parse(game.set.text),questions=groups.flat();
 let room=phone?{id:hash[2],token:hash[3]}:JSON.parse(sessionStorage.getItem('qb-room')||'null');
 const blank=()=>({rev:0,active:0,winner:-1,blocked:0,online:[],cycle:0});
@@ -189,6 +194,11 @@ function adjust(i){
 }
 function topic(cat,i){
  const k=cat.toLowerCase();
+ if(k==='die usa')return topics[1];
+ if(k==='großbritannien')return '<g transform="rotate(-7 32 32)"><path fill="#2851b6" d="M2 14h60v36H2z"/><path stroke="white" stroke-width="7" d="m3 16 58 32m-58 0 58-32"/><path stroke="#e63449" stroke-width="3" d="m3 16 58 32m-58 0 58-32"/><path stroke="white" stroke-width="12" d="M2 32h60M32 14v36"/><path stroke="#e63449" stroke-width="7" d="M2 32h60M32 14v36"/></g>';
+ if(k.startsWith('bundesliga'))return '<text x="32" y="52" font-size="50" text-anchor="middle">⚽</text>';
+ if(k.startsWith('vbs'))return '<text x="32" y="52" font-size="50" text-anchor="middle">🏫</text>';
+ if(k.startsWith('jahresrückblick'))return '<g transform="rotate(-7 32 32)"><rect x="5" y="9" width="54" height="49" rx="8" fill="#fff"/><path fill="#fa564d" d="M5 24V15q0-6 7-6h40q7 0 7 6v9Z"/><path stroke="#d3ddff" stroke-width="5" stroke-linecap="round" d="M18 5v10M46 5v10"/><text x="31" y="50" text-anchor="middle" fill="#17265d" font-size="27">26</text></g>';
  const j=[/geogra|erde|welt|euro|länd|länder|world|geogr|landeskunde/,/geschichte|history|politik|politic|po.?wi|demokr|staat/,/natur|physi|chem|bio|scien|technik/,/engl|deutsch|sprache|voca|gramm|language|franz|spanisch/,/film|kino|musik|music|movie|serien|media/].findIndex(re=>re.test(k));
  return topics[j<0?5:j]
 }
@@ -254,11 +264,11 @@ function question(){
 }
 function newGame(set){
  control('close',()=>{
-  game={set,points:[0,0,0,0,0],done:[]};groups=parse(set.text);questions=groups.flat();board()
+  game={set,chosen:true,points:[0,0,0,0,0],done:[]};groups=parse(set.text);questions=groups.flat();board()
  })
 }
 function editorUI(){
- modal('Fragensets','<div class="selects"><label>Auf diesem Gerät<select id="choose"><option value="-2">Neues Set …</option><option value="-1">Beispiel · Allgemeinwissen</option>'+saved.map((s,i)=>'<option value="'+i+'">'+esc(s.title)+'</option>').join('')+'</select></label><label>Titel<input id="title" maxlength="55" placeholder="z. B. American Dream"></label></div>'+
+ modal('Fragensets','<div class="selects"><label>Auf diesem Gerät<select id="choose"><option value="-2">Neues Set …</option><option value="-3">11 BG · Das Jahresquiz 2026</option><option value="-1">Beispiel · Allgemeinwissen</option>'+saved.map((s,i)=>'<option value="'+i+'">'+esc(s.title)+'</option>').join('')+'</select></label><label>Titel<input id="title" maxlength="55" placeholder="z. B. American Dream"></label></div>'+
  '<p>Eine Frage pro Zeile, die Lösung nach einem |. Alternativ drei Spalten aus Excel einfügen (Kategorie, Frage, Lösung). Pro Kategorie steigen die Punkte von 100 bis 800.</p><textarea id="data" rows="9" spellcheck="false" aria-label="Fragen und Lösungen" placeholder="[Kategorie]&#10;Erste Frage | Lösung&#10;Zweite Frage | Lösung"></textarea><p id="count"></p>'+
  '<div class="actions"><input id="file" type="file" hidden accept=".txt,.json,.tsv"><button id="import">Importieren</button><button id="export">Exportieren</button><button id="start" class="gold">Speichern & spielen</button></div>');
  function read(){
@@ -268,9 +278,9 @@ function editorUI(){
  }
  function check(){try{const g=parse($('data').value);$('count').textContent=g.length+' Kategorien · '+g.flat().length+' Fragen · Wird in diesem Browser gespeichert.'}catch(e){$('count').textContent=e.message}}
  function fill(s){$('data').value=s?.text||'';$('title').value=s?.title||'';check()}
- $('choose').value=String(saved.findIndex(s=>s.title===game.set.title));
+ $('choose').value=game.set.text===bg11.text?'-3':String(saved.findIndex(s=>s.title===game.set.title));
  fill(game.set);
- $('choose').onchange=()=>fill($('choose').value==='-1'?sample:saved[+$('choose').value]);
+ $('choose').onchange=()=>fill($('choose').value==='-3'?bg11:$('choose').value==='-1'?sample:saved[+$('choose').value]);
  $('data').oninput=check;
  $('import').onclick=()=>$('file').click();
  $('file').onchange=async()=>{
@@ -357,4 +367,3 @@ async function buzz(){
  finally{pending=false;showPhone();later(200)}
 }
 if(phone)phoneUI();else hostUI();
-
