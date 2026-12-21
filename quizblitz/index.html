@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#050c29">
+<meta name="referrer" content="no-referrer">
+<title>Quizblitz · Das Klassenquiz</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 48'%3E%3Cpath fill='%23ffcb35' d='M23 1 1 28h16l-6 19 30-29H25L34 1Z'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script defer src="qr.js"></script><script defer src="audio.js"></script><script defer src="art.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<div id="stage">
+<header>
+<div class="brand" aria-label="Quizblitz"><svg viewBox="0 0 56 56" aria-hidden="true"><path fill="#ed880d" d="M25 5h25L33 23h18L9 55l11-22H3z"/><path fill="#ffdb4c" d="M24 1h25L31 20h18L10 51l10-22H2Z"/><path fill="#fff492" d="M24 1h25L23 10 2 29Z"/></svg>QUIZ<span>BLITZ</span></div>
+<nav>
+<button id="edit" title="Fragensets verwalten"><svg viewBox="0 0 24 24"><path d="m3 7 9-5 9 5-9 5zM3 12l9 5 9-5M3 17l9 5 9-5"/></svg><span>Fragensets</span></button>
+<button id="sound" class="square" title="Ton ausschalten"><svg viewBox="0 0 24 24"><path d="M3 9h4l5-5v16l-5-5H3z"/><path id="waves" d="M16 8q4 4 0 8m3-11q7 7 0 14"/></svg></button>
+<button id="full" class="square" title="Vollbild"><svg viewBox="0 0 24 24"><path d="M8 3H3v5M16 3h5v5M3 16v5h5m8 0h5v-5"/></svg></button>
+<button id="join" class="gold"><svg viewBox="0 0 24 24"><path d="M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM15 15h2v2h-2zM21 15v2m-6 4h2m4 0h.01"/></svg><span>Teams verbinden</span></button>
+</nav>
+</header>
+<div id="info"><strong id="setname"></strong><span id="progress"></span><span id="network" role="status"></span>
+<button id="reset" class="plain"><svg viewBox="0 0 24 24"><path d="M3 5v6h6M3 11a9 9 0 1 1 2 7"/></svg>Neues Spiel</button></div>
+<main id="board"></main>
+<section id="scores" aria-label="Punktestand"></section>
+</div>
+<dialog id="modal" aria-labelledby="modalTitle"></dialog>
+<div id="notice" role="alert" hidden></div>
+</body></html>

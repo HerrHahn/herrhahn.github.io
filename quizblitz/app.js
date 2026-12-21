@@ -1,0 +1,352 @@
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,v=>'&#'+v.charCodeAt(0)+';');
+const colors=['Rot','Blau','Grün','Gelb','Lila'], tones=['#ff5757','#50acff','#41dfaa','#ffce46','#bb8aff'];
+const fallback=i=>'Team '+colors[i];
+const api='https://quizblitz-buzzer.hahny0815.workers.dev/';
+const home='https://herrhahn.github.io/quizblitz/';
+const sample={title:'Allgemeinwissen',text:`[Geografie]
+Wie heißt die Hauptstadt von Frankreich? | Paris
+Auf welchem Kontinent liegt Kenia? | Afrika
+Welcher Fluss fließt durch Wien, Bratislava und Budapest? | Die Donau
+Welche zwei Staaten teilen sich die Insel Hispaniola? | Haiti und die Dominikanische Republik
+Welcher Staat wird vollständig von Südafrika umschlossen? | Lesotho
+[Geschichte]
+In welchem Jahr fiel die Berliner Mauer? | 1989
+Wie hieß der erste Bundeskanzler der Bundesrepublik Deutschland? | Konrad Adenauer
+Welche Revolution begann 1789 mit dem Sturm auf die Bastille? | Die Französische Revolution
+In welcher Stadt trat die erste gesamtdeutsche Nationalversammlung 1848 zusammen? | In Frankfurt am Main, in der Paulskirche
+Welcher Friedensschluss beendete 1648 den Dreißigjährigen Krieg? | Der Westfälische Frieden
+[Natur]
+Wie viele Beine hat eine Spinne? | Acht
+Welcher Planet ist der Sonne am nächsten? | Merkur
+Für welches Element steht das Symbol Fe? | Eisen
+Welches Gas nehmen Pflanzen bei der Fotosynthese aus der Luft auf? | Kohlenstoffdioxid (CO₂)
+Wie heißt der Übergang vom festen in den gasförmigen Zustand ohne flüssige Zwischenphase? | Sublimation
+[Englisch]
+What is the opposite of “expensive”? | Cheap / inexpensive
+What is the past tense of “teach”? | Taught
+What do Americans call a British “lift”? | An elevator
+Complete the sentence. “If I had known, I ___ called you.” | would have
+What does “to be on the fence” mean? | To be undecided.
+[Film & Musik]
+Wie viele Saiten hat eine klassische Gitarre? | Sechs
+Aus welcher englischen Stadt kamen die Beatles? | Liverpool
+Wie nennt man die Musik, die eigens für einen Film komponiert wird? | Filmmusik / film score
+Wer komponierte die Oper „Die Zauberflöte“? | Wolfgang Amadeus Mozart
+Was bedeutet die musikalische Anweisung „ritardando“? | Allmählich langsamer werden`};
+function parse(text){
+ const groups=new Map();let cat='';
+ for(const [index,line] of text.split(/\r?\n/).entries()){
+  const raw=line.trim();if(!raw)continue;
+  if(/^\[.+\]$/.test(raw)){cat=raw.slice(1,-1).trim();continue}
+  let cells=raw.split(raw.includes('\t')?'\t':'|').map(x=>x.trim());
+  if(cells.length===3){if(cells[0]==='Kategorie'&&cells[1]==='Frage')continue;cat=cells.shift()}
+  if(!cat||!cells[0]||cells.length>2)throw Error('Zeile '+(index+1)+' prüfen. Schreibe [Kategorie] über die Fragen oder verwende drei Spalten.');
+  if(!groups.has(cat))groups.set(cat,[]);
+  const list=groups.get(cat);
+  if(groups.size>6||list.length>=8||cat.length>30||cells.some(x=>x.length>600))throw Error('Bis zu 6 Kategorien mit je 8 Fragen, 30 Zeichen pro Titel und 600 pro Frage oder Lösung.');
+  list.push({cat,q:cells[0],a:cells[1]||'',value:(list.length+1)*100,id:groups.size+'-'+index})
+ }
+ if(!groups.size) throw Error('Bitte gib mindestens eine Frage ein.');
+ return [...groups.values()]
+}
+const hash=location.hash.match(/^#([0-4])([a-f0-9]{32})([a-f0-9]{32})$/);
+const team=hash?Number(hash[1]):-1,phone=team>=0;
+let saved=JSON.parse(localStorage.getItem('qb-sets')||'[]');
+let game=JSON.parse(sessionStorage.getItem('qb-play')||'null')||{set:saved[0]||sample,points:[0,0,0,0,0],done:[]};
+let groups=parse(game.set.text),questions=groups.flat();
+let room=phone?{id:hash[2],token:hash[3]}:JSON.parse(sessionStorage.getItem('qb-room')||'null');
+const blank=()=>({rev:0,active:0,winner:-1,blocked:0,online:[],cycle:0});
+let state=blank(),busy=false,failed=false,expired=false,pollTimer,heartbeat=0,pending=false;
+let dialog=$('modal'),noticeTimer,editing=false;
+function name(i){return state['n'+i]||fallback(i)}
+function persist(){sessionStorage.setItem('qb-play',JSON.stringify(game))}
+function msg(text){
+ $('notice').textContent=text;$('notice').hidden=false;clearTimeout(noticeTimer);
+ noticeTimer=setTimeout(()=>$('notice').hidden=true,4100);
+}
+async function post(action){
+ const body=action==='create'?{action}:{action,team,id:room.id,token:phone?room.token:room.host,rev:state.rev,cycle:state.cycle};
+ if(action==='name')body.name=$('nickname').value;
+ const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),6000);
+ try{
+  const result=await fetch(api,{method:'POST',body:JSON.stringify(body),credentials:'omit',signal:ctrl.signal,referrerPolicy:'no-referrer'});
+  if(!result.ok)throw Error(String(result.status));
+  return await result.json()
+ }finally{clearTimeout(timeout)}
+}
+function apply(next){
+ if(next.rev<state.rev)return;
+ const fresh=next.rev!==state.rev||failed||!startedOK;
+ const win=state.winner!==next.winner&&next.winner>=0;
+ state=next;failed=false;startedOK=true;
+ if(phone){showPhone();if(win&&state.winner===team)navigator.vibrate?.([110,50,100]);return}
+ score();statusLine();
+ if(fresh&&game.current&&!busy)question();
+ if(win&&game.current&&!game.show){silence();effect([64,76])}
+}
+let startedOK=false;
+function statusLine(){
+ if(phone)return;
+ $('network').textContent=expired?'Raum abgelaufen':failed?'Verbindung unterbrochen':room?state.online.filter(Boolean).length+'/5 verbunden':'';
+ $('network').classList.toggle('bad',expired||failed);
+}
+function connectionError(e){
+ expired=e.message==='404';failed=true;
+ if(phone)showPhone();else{statusLine();if(game.current)silence()}
+}
+function later(ms){
+ clearTimeout(pollTimer);
+ if(!room||expired)return;
+ pollTimer=setTimeout(poll,ms)
+}
+async function poll(){
+ if(!room||expired)return;
+ if(busy||pending||document.hidden){later(650);return}
+ const current=room;
+ const ping=phone&&Date.now()-heartbeat>5500;
+ try{
+  const result=await post(ping?'ping':'state');
+  if(current!==room||busy||pending)return;
+  if(ping)heartbeat=Date.now();apply(result)
+ }catch(e){if(current===room&&!busy)connectionError(e)}
+ finally{later(failed?2200:phone?(state.active&&state.winner<0?430:670):state.active&&state.winner<0?240:dialog.open?950:2900)}
+}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){heartbeat=0;later(0);if(phone)wake()}});
+async function control(action,after){
+ if(busy)return;
+ audioReady();busy=true;
+ try{
+  if(room&&!expired)apply(await post(action));
+  else {state.active=action==='close'?0:1;state.winner=-1;state.blocked=0}
+  after();
+ }catch(e){
+  if(e.message!=='409')connectionError(e);
+  msg(expired?'Raum abgelaufen. Bitte Teams neu verbinden.':e.message==='409'?'Der Spielstand hat sich geändert. Bitte erneut wählen.':'Keine Verbindung zum Buzzer. Bitte erneut versuchen.');
+ }finally{busy=false;later(50)}
+}
+async function connect(){
+ if(busy)return;
+ if(room&&!expired){codes();later(0);return}
+ busy=true;
+ $('join').disabled=true;
+ try{
+  room=await post('create');sessionStorage.setItem('qb-room',JSON.stringify(room));
+  state=blank();expired=failed=false;startedOK=true;
+  codes();statusLine();score();later(0)
+ }catch{msg('Der Buzzer-Dienst ist nicht erreichbar. Bitte Verbindung prüfen.')}
+ finally{busy=false;$('join').disabled=false}
+}
+function modal(title,body,wide=false){
+ dialog.className=wide?'wide':'';
+ dialog.innerHTML='<div class="top"><h2 id="modalTitle">'+title+'</h2><button class="square" id="dismiss" aria-label="Schließen">×</button></div>'+body;
+ $('dismiss').onclick=()=>dialog.close();
+ if(!dialog.open)dialog.showModal()
+}
+function codes(){
+ modal('Teams verbinden','<p>Jedes Team scannt seinen Code mit einem Handy. Tippt auf einen Code, um ihn zu vergrößern.</p><div id="codes">'+colors.map((c,i)=>{
+  const url=home+'#'+i+room.id+room.keys[i];
+  return '<article style="--team:'+tones[i]+'"><button class="zoom" data-i="'+i+'">'+qr(url)+'<strong>'+fallback(i)+'</strong></button><span id="online'+i+'"></span><a href="'+url+'" target="_blank" rel="noopener noreferrer">Buzzer öffnen</a></article>'
+ }).join('')+'</div><div class="actions"><button id="newroom">Neue Codes</button><button class="gold" id="ready">Zum Spielfeld</button></div>',true);
+ for(const b of dialog.querySelectorAll('.zoom'))b.onclick=()=>{
+  const was=b.parentElement.classList.contains('large');
+  for(const a of dialog.querySelectorAll('article')){a.hidden=!was&&a!==b.parentElement;a.classList.toggle('large',!was&&a===b.parentElement)}
+  $('codes').classList.toggle('single',!was)
+ };
+ $('ready').onclick=()=>dialog.close();
+ $('newroom').onclick=()=>confirmBox('Neue Codes erstellen?','Die bisherigen Handys müssen den neuen Code scannen. Der Punktestand bleibt erhalten.',async()=>{
+  room=null;sessionStorage.removeItem('qb-room');await connect()
+ });
+ score()
+}
+function confirmBox(title,body,fn){
+ modal(title,'<p>'+body+'</p><div class="actions"><button id="cancel">Abbrechen</button><button class="gold" id="ok">Bestätigen</button></div>');
+ $('cancel').onclick=()=>dialog.close();$('ok').onclick=()=>{dialog.close();fn()}
+}
+function score(){
+ colors.forEach((c,i)=>{
+  const el=$('player'+i);
+  if(!el)return;
+  el.style.setProperty('--team',tones[i]);
+  el.classList.toggle('online',!!state.online[i]&&!expired&&!failed);
+  el.classList.toggle('winner',!!game.current&&state.winner===i);
+  el.classList.toggle('long',name(i).length>10);
+  el.querySelector('b').textContent=name(i);
+  el.querySelector('strong').textContent=game.points[i];
+  el.title=name(i)+' · '+(state.online[i]?'verbunden':'Punkte anpassen');
+  if($('online'+i))$('online'+i).textContent=state.online[i]?'✓ '+(state['n'+i]||'Verbunden'):'Wartet auf Scan'
+ })
+}
+function adjust(i){
+ if(game.current&&state.winner===-1){
+  confirmBox(esc(name(i))+' auswählen?','Das Team erhält die Punkte für die richtige Antwort.',()=>finish(i));return
+ }
+ modal(esc(name(i)),'<form id="points"><label>Punktestand<input id="number" type="number" required min="0" max="99999" value="'+game.points[i]+'"></label><div class="actions"><button class="gold">Speichern</button></div></form>');
+ $('points').onsubmit=e=>{e.preventDefault();game.points[i]=+$('number').value;persist();score();dialog.close()}
+}
+function board(){
+ silence();persist();$('join').disabled=$('edit').disabled=false;
+ $('setname').textContent=game.set.title;
+ $('progress').textContent=game.done.length+' / '+questions.length+' gespielt';
+ const area=$('board');area.className='grid';area.style.setProperty('--cols',groups.length);
+ const rows=Math.max(...groups.map(a=>a.length));area.style.setProperty('--rows',rows);
+ area.innerHTML=groups.map((g,i)=>'<div class="category">'+artwork(topics[i])+'<span>'+esc(g[0].cat)+'</span></div>').join('');
+ for(let j=0;j<rows;j++)for(const g of groups){
+  let q=g[j];if(!q){area.insertAdjacentHTML('beforeend','<div class="empty"></div>');continue}
+  const tile=document.createElement('button');tile.className='tile';tile.disabled=game.done.includes(q.id);
+  tile.setAttribute('aria-label',q.cat+' für '+q.value+(tile.disabled?' gespielt':''));
+  tile.innerHTML=tile.disabled?'<span>✓</span>':'<span>'+q.value+'</span>';
+  tile.onclick=()=>control('open',()=>{game.current=q;game.show=false;question()});
+  area.append(tile)
+ }
+ score();statusLine();
+ if(game.done.length===questions.length)results()
+}
+function finish(i=-1,keep=false){
+ control('close',()=>{
+  if(i>=0){game.points[i]+=game.current.value;effect([67,71,74,79])}
+  if(!keep)game.done.push(game.current.id);
+  game.current=null;game.show=false;board()
+ })
+}
+function results(){
+ const order=colors.map((_,i)=>i).sort((a,b)=>game.points[b]-game.points[a]);
+ modal('Endstand',order.map(i=>'<div class="rank" style="--team:'+tones[i]+'">'+artwork(glyphs[i])+esc(name(i))+'<strong>'+game.points[i]+'</strong></div>').join('')+'<div class="actions"><button id="again" class="gold">Noch einmal spielen</button></div>');
+ $('again').onclick=()=>{dialog.close();newGame(game.set)}
+}
+function question(){
+ if(!game.current)return;
+ const q=game.current,w=state.winner,all=state.blocked===31;
+ $('join').disabled=$('edit').disabled=true;
+ const area=$('board');area.className='question';
+ const show=game.show;
+ area.innerHTML='<div class="qtop"><button id="back" class="plain">Zurück</button><b>'+esc(q.cat)+' · '+q.value+' Punkte</b><span></span></div>'+
+ '<div class="text"><h1 class="'+(q.q.length>105?'small':'')+'">'+esc(q.q)+'</h1>'+
+ (show?'<p>'+esc(q.a||'Keine Lösung hinterlegt')+'</p>':'')+'</div>'+
+ '<div class="buzz" role="status">'+(w>=0?'<strong style="--team:'+tones[w]+'">'+artwork(glyphs[w])+esc(name(w))+' hat gebuzzert!</strong>':show?'Aufgelöst':all?'Alle Teams haben geantwortet':room&&!expired?'Buzzer frei': 'Für eine richtige Antwort unten ein Team wählen')+'</div>'+
+ '<div class="actions">'+(w>=0?'<button id="correct" class="gold">Richtig · +'+q.value+'</button>'+(!show?'<button id="wrong">Falsch · weiter</button>':''):'')+
+ (!show&&q.a?'<button id="reveal">Lösung zeigen</button>':'')+
+ (!show&&(w>=0||state.blocked)?'<button id="release">Alle freigeben</button>':'')+
+ '<button id="skip">Ohne Punkte beenden</button></div>';
+ $('back').onclick=()=>finish(-1,true);$('skip').onclick=()=>finish();
+ if($('correct'))$('correct').onclick=()=>finish(w);
+ if($('wrong'))$('wrong').onclick=()=>{if((state.blocked|(1<<w))===31)finish();else control('retry',()=>{effect([50,45]);question()})};
+ if($('release'))$('release').onclick=()=>control('reset',question);
+ if($('reveal'))$('reveal').onclick=()=>{
+  const selected=w;
+  control('close',()=>{game.show=true;game.revealedTeam=selected;question()})
+ };
+ if(show&&game.revealedTeam>=0){
+  const i=game.revealedTeam;
+  area.querySelector('.buzz').innerHTML='<strong style="--team:'+tones[i]+'">'+artwork(glyphs[i])+esc(name(i))+'</strong>';
+  const b=document.createElement('button');b.textContent='Richtig · +'+q.value;b.className='gold';b.onclick=()=>finish(i);area.querySelector('.actions').prepend(b)
+ }
+ if(!show&&w<0&&!all)play();else silence();
+ persist();score()
+}
+function newGame(set){
+ control('close',()=>{
+  game={set,points:[0,0,0,0,0],done:[]};groups=parse(set.text);questions=groups.flat();board()
+ })
+}
+function editorUI(){
+ modal('Fragensets','<div class="selects"><label>Auf diesem Gerät<select id="choose"><option value="-2">Neues Set …</option><option value="-1">Beispiel · Allgemeinwissen</option>'+saved.map((s,i)=>'<option value="'+i+'">'+esc(s.title)+'</option>').join('')+'</select></label><label>Titel<input id="title" maxlength="55" placeholder="z. B. American Dream"></label></div>'+
+ '<p>Eine Frage pro Zeile, die Lösung nach einem |. Alternativ drei Spalten aus Excel einfügen (Kategorie, Frage, Lösung). Pro Kategorie steigen die Punkte von 100 bis 800.</p><textarea id="data" rows="9" spellcheck="false" aria-label="Fragen und Lösungen" placeholder="[Kategorie]&#10;Erste Frage | Lösung&#10;Zweite Frage | Lösung"></textarea><p id="count"></p>'+
+ '<div class="actions"><input id="file" type="file" hidden accept=".txt,.json,.tsv"><button id="import">Importieren</button><button id="export">Exportieren</button><button id="start" class="gold">Speichern & spielen</button></div>');
+ function read(){
+  const title=$('title').value.trim(),text=$('data').value.trim();
+  if(!title)throw Error('Bitte gib einen Titel ein.');
+  parse(text);return {title,text}
+ }
+ function check(){try{const g=parse($('data').value);$('count').textContent=g.length+' Kategorien · '+g.flat().length+' Fragen · Wird in diesem Browser gespeichert.'}catch(e){$('count').textContent=e.message}}
+ function fill(s){$('data').value=s?.text||'';$('title').value=s?.title||'';check()}
+ $('choose').value=String(saved.findIndex(s=>s.title===game.set.title));
+ fill(game.set);
+ $('choose').onchange=()=>fill($('choose').value==='-1'?sample:saved[+$('choose').value]);
+ $('data').oninput=check;
+ $('import').onclick=()=>$('file').click();
+ $('file').onchange=async()=>{
+  const f=$('file').files[0];if(!f)return;
+  try{
+   if(f.size>150000)throw Error();
+   let data=await f.text();const s=f.name.endsWith('.json')?JSON.parse(data):{title:f.name.replace(/\.\w+$/,''),text:data};
+   if(typeof s.title!=='string')throw Error();
+   parse(s.text);$('choose').value='-2';fill(s)
+  }catch{msg('Bitte eine gültige Quizblitz-Datei oder eine Textdatei im gezeigten Format auswählen.')}
+ };
+ $('export').onclick=()=>{
+  try{const s=read(),a=document.createElement('a');a.download=s.title+'.json';a.href=URL.createObjectURL(new Blob([JSON.stringify(s,null,2)],{type:'application/json'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)}catch(e){msg(e.message)}
+ };
+ $('start').onclick=()=>{
+  try{const s=read(),prev=saved.find(item=>item.title===s.title);
+   const save=()=>{
+    try{const next=[s,...saved.filter(x=>x.title!==s.title)];localStorage.setItem('qb-sets',JSON.stringify(next));saved=next;dialog.close();newGame(s)}
+    catch{msg('Speicher voll. Bitte exportiere dein Set.')}
+   };
+   if((prev&&prev.text!==s.text)||game.done.length||game.points.some(Boolean)){
+    const b=$('start');b.textContent=(prev&&prev.text!==s.text?'Set ersetzen & ':'')+'Spiel neu starten';b.onclick=save;
+    $('count').textContent='Der Spielstand wird zurückgesetzt.'+(prev&&prev.text!==s.text?' Das vorhandene Set mit diesem Titel wird überschrieben.':'');
+    for(const el of dialog.querySelectorAll('input,textarea,select,#import'))el.disabled=true
+   }else save()
+  }catch(e){msg(e.message)}
+ }
+}
+function toggleIcon(){
+ const label=enabled?'Ton ausschalten':'Ton einschalten';
+ $('sound').title=label;$('sound').setAttribute('aria-label',label);
+ $('waves').setAttribute('d',enabled?'M16 8q4 4 0 8m3-11q7 7 0 14':'m16 9 6 6m0-6-6 6')
+}
+function hostUI(){
+ $('scores').innerHTML=colors.map((c,i)=>'<button class="player" id="player'+i+'">'+artwork(glyphs[i])+'<b></b><strong></strong></button>').join('');
+ colors.forEach((c,i)=>$('player'+i).onclick=()=>adjust(i));
+ $('edit').onclick=editorUI;$('join').onclick=connect;
+ $('reset').onclick=()=>confirmBox('Neues Spiel starten?','Alle Felder und Punkte werden zurückgesetzt. Die Teams bleiben verbunden.',()=>newGame(game.set));
+ $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{msg('Vollbild ist in diesem Browser nicht verfügbar.')}};
+ $('sound').onclick=()=>{
+  enabled=!enabled;localStorage.setItem('qb-muted',enabled?'0':'1');toggleIcon();
+  if(enabled){audioReady();effect([69,76]);if(game.current&&!game.show&&state.winner<0)play()}else silence()
+ };
+ toggleIcon();
+ const current=game.current;board();if(current)question();
+ if(room)poll();
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dialog.open&&game.current&&!document.fullscreenElement)$('back')?.click()});
+}
+let lock;
+async function wake(){try{if(!lock||lock.released)lock=await navigator.wakeLock?.request('screen')}catch{}}
+function phoneUI(){
+ document.body.className='phone';document.body.style.setProperty('--team',tones[team]);
+ document.querySelector('meta[name=theme-color]').content=tones[team];
+ document.title=fallback(team)+' · Buzzer';
+ $('stage').innerHTML='<button id="pad"><span id="who"></span>'+artwork(glyphs[team])+'<strong id="call"></strong><span id="hint"></span></button><button id="rename">Teamname ändern</button>';
+ $('rename').onclick=rename;
+ $('pad').onpointerdown=e=>{if(e.button===0)buzz()};
+ $('pad').onclick=e=>{if(e.detail===0)buzz()};
+ showPhone();poll();wake()
+}
+function rename(){
+ editing=true;modal('Team '+colors[team],'<form id="naming"><label>Euer Teamname<input id="nickname" value="'+esc(state['n'+team]||'')+'" placeholder="'+fallback(team)+'" maxlength="18" autocomplete="off"></label><p>Wählt einen Spitznamen ohne persönliche Angaben. Leer lassen für „'+fallback(team)+'“.</p><div class="actions"><button class="gold">Zum Buzzer</button></div></form>');
+ dialog.onclose=()=>{editing=false;sessionStorage.setItem('qb-named-'+room.token,'1');wake()};
+ $('naming').onsubmit=async e=>{
+  e.preventDefault();if(pending)return;pending=true;
+  try{apply(await post('name'));dialog.close()}catch{msg('Teamname kann nur zwischen Fragen geändert werden.')}finally{pending=false}
+ }
+}
+function showPhone(){
+ const w=state.winner,blocked=state.blocked&(1<<team);
+ const ready=!failed&&startedOK&&state.active&&w<0&&!blocked;
+ $('who').textContent=name(team);
+ $('call').textContent=expired?'Spiel beendet':failed?'Offline':!startedOK?'Verbinden …':!state.active?'Bereit':w===team?'Ihr seid dran!':blocked?'Gesperrt':w>=0?'Stopp':pending?'…':'BUZZ!';
+ $('hint').textContent=expired?'Scanne einen aktuellen Code.':failed?'Verbinde erneut …':!startedOK?'':!state.active?'Wartet auf die nächste Frage.':w===team?'Gebt jetzt eure Antwort.':blocked?'Nächste Frage abwarten.':w>=0?name(w)+' antwortet.':'Irgendwo auf den Bildschirm tippen';
+ $('pad').classList.toggle('live',!!ready);
+ $('rename').hidden=!startedOK||!!state.active||failed;
+ if(state.active&&editing)dialog.close();
+ if(startedOK&&!state.active&&!editing&&!failed&&!sessionStorage.getItem('qb-named-'+room.token))rename()
+}
+async function buzz(){
+ wake();if(pending||expired||failed||!state.active||state.winner>=0||(state.blocked&(1<<team)))return;
+ pending=true;showPhone();
+ try{apply(await post('buzz'))}catch(e){connectionError(e)}
+ finally{pending=false;showPhone();later(200)}
+}
+if(phone)phoneUI();else hostUI();
+
