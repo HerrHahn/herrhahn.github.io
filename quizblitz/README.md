@@ -6,9 +6,12 @@ Die Startseite verlinkt auf das zuletzt veröffentlichte Fragenset. Eigene Sets 
 
 1. Öffne das Spielbrett am Beamer. Unter **Fragensets** kannst du ein Set anlegen, bearbeiten oder importieren. **Speichern & spielen** startet eine frische Partie.
 2. Unter **Teams verbinden** bekommt jedes Team einen eigenen QR-Code. Ein Klick vergrößert den Code. Pro Team ein Gerät verwenden. Auf dem Handy einen Spitznamen wählen oder den Farbnamen behalten. Der Link funktioniert ohne Konto. Vor der nächsten Klasse mit **Neue Codes** den Raum wechseln.
-3. Ein Feld auswählen. Der erste gültige Tastendruck am Server erhält das Antwortrecht. Die Verbindungsgeschwindigkeit kann die Reihenfolge beeinflussen. Bei einer falschen Antwort **Falsch · weiter** wählen. Das betreffende Team setzt für diese Frage aus. **Alle freigeben** macht die Sperren rückgängig.
-4. Eine richtige Antwort mit **Richtig** bestätigen. **Zurück** lässt die Frage offen, **Ohne Punkte beenden** entfernt sie vom Brett. Auf dem Brett lassen sich die Punkte über den jeweiligen Teamnamen korrigieren.
-5. Mit **Neues Spiel** bleiben Codes und Teamnamen erhalten. Die Buzzer benötigen Internet. Für ein Spiel ohne Geräte während der Frage das richtige Team unten auswählen.
+3. Team Rot beginnt. Nach jedem abgeschlossenen Feld geht das erste Antwortrecht reihum an Blau, Grün, Gelb, Lila und wieder Rot. **Zurück** lässt das Feld und das erste Antwortrecht unverändert.
+4. Ab dem Einblenden der Frage hat das angezeigte Team zehn Sekunden Zeit für eine mündliche Antwort. Mit **Richtig** erhält es den Feldwert. Bei **Falsch** oder nach Ablauf der Zeit werden alle fünf Buzzer freigegeben. Für den ersten Versuch ohne Buzzer gibt es keinen Abzug. Die Spielleitung muss das Spielbrett geöffnet lassen.
+5. Das erste gültige Signal am Server erhält das Antwortrecht. Bei **Falsch · −100** verliert das Team genau 100 Punkte, auch unter null, und setzt für den Rest der Frage aus. Die anderen Teams können erneut buzzern. **Alle freigeben** löst die Sperren bei einem Fehlklick. Punkte lassen sich auf dem Spielfeld über den Teamnamen korrigieren.
+6. **Lösung zeigen** beendet die Buzzerphase. Die letzte Antwort lässt sich noch werten. **Neues Spiel** setzt Punkte und Felder zurück und behält die Teamnamen und Codes. Ohne verbundene Spielrunde kann die Spielleitung nach der Freigabe einen Tastendruck über die Teamleiste simulieren.
+
+[11 BG · Runde 2](https://herrhahn.github.io/quizblitz/?set=runde2) enthält fünf Kategorien mit je fünf Fragen. Die Flaggen sind als Vektorgrafiken in der Website hinterlegt. Das [Jahresquiz](https://herrhahn.github.io/quizblitz/?set=11bg) bleibt verfügbar.
 
 ## Eigene Fragen
 

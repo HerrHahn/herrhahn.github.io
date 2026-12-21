@@ -7,8 +7,8 @@
 <meta name="referrer" content="no-referrer">
 <title>Quizblitz · Das Klassenquiz</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 42 48'%3E%3Cpath fill='%23ffcb35' d='M23 1 1 28h16l-6 19 30-29H25L34 1Z'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="style.css">
-<script defer src="qr.js"></script><script defer src="audio.js"></script><script defer src="art.js"></script><script defer src="app.js?v=aktuell1"></script>
+<link rel="stylesheet" href="style.css?v=turns2">
+<script defer src="qr.js"></script><script defer src="audio.js"></script><script defer src="art.js"></script><script defer src="runde2.js?v=1"></script><script defer src="app.js?v=turns2"></script>
 <style>.category span{hyphens:auto;text-wrap:balance}.category{font-size:clamp(16px,1.52vw,30px)}@media(max-width:980px){.category{font-size:clamp(11px,1.7vw,16px)}.grid{grid-template-rows:minmax(76px,.95fr) repeat(var(--rows),minmax(44px,1fr))}}</style></head>
 <body>
 <div id="stage">
@@ -21,11 +21,12 @@
 <button id="join" class="gold"><svg viewBox="0 0 24 24"><path d="M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM15 15h2v2h-2zM21 15v2m-6 4h2m4 0h.01"/></svg><span>Teams verbinden</span></button>
 </nav>
 </header>
-<div id="info"><strong id="setname"></strong><span id="progress"></span><span id="network" role="status"></span>
+<div id="info"><strong id="setname"></strong><span id="progress"></span><span id="turn" hidden></span><span id="network" role="status"></span>
 <button id="reset" class="plain"><svg viewBox="0 0 24 24"><path d="M3 5v6h6M3 11a9 9 0 1 1 2 7"/></svg>Neues Spiel</button></div>
 <main id="board"></main>
 <section id="scores" aria-label="Punktestand"></section>
 </div>
 <dialog id="modal" aria-labelledby="modalTitle"></dialog>
+<div id="penalty" role="status" hidden></div>
 <div id="notice" role="alert" hidden></div>
 </body></html>
