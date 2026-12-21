@@ -1,6 +1,8 @@
 # Quizblitz
 
-[Spielbrett öffnen](https://herrhahn.github.io/quizblitz/)
+[Aktuelles Quiz öffnen](https://herrhahn.github.io/quizblitz/?set=aktuell) · [Spielbrett öffnen](https://herrhahn.github.io/quizblitz/)
+
+Die Startseite verlinkt auf das zuletzt veröffentlichte Fragenset. Eigene Sets im Browser bleiben unter **Fragensets** verfügbar. Für ein neues öffentliches Quiz in `app.js` einen Eintrag mit eindeutiger ID und Set am Ende von `published` ergänzen und in `quizblitz/index.html` die Versionsangabe am Skript aktualisieren. Die Startseite und die Links zu früheren Sets bleiben unverändert.
 
 1. Öffne das Spielbrett am Beamer. Unter **Fragensets** kannst du ein Set anlegen, bearbeiten oder importieren. **Speichern & spielen** startet eine frische Partie.
 2. Unter **Teams verbinden** bekommt jedes Team einen eigenen QR-Code. Ein Klick vergrößert den Code. Pro Team ein Gerät verwenden. Auf dem Handy einen Spitznamen wählen oder den Farbnamen behalten. Der Link funktioniert ohne Konto. Vor der nächsten Klasse mit **Neue Codes** den Raum wechseln.

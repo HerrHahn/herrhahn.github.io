@@ -54,10 +54,14 @@ function parse(text){
 const hash=location.hash.match(/^#([0-4])([a-f0-9]{32})([a-f0-9]{32})$/);
 const team=hash?Number(hash[1]):-1,phone=team>=0;
 let saved=JSON.parse(localStorage.getItem('qb-sets')||'[]');
-const direct=!phone&&new URLSearchParams(location.search).get('set')==='11bg';
+// Append future releases here in publication order. The permanent link follows the last entry.
+const published=[{id:'11bg',set:bg11}];
+const newest=published.at(-1).set;
+const requested=phone?null:new URLSearchParams(location.search).get('set');
+const direct=requested==='aktuell'?newest:published.find(entry=>entry.id===requested)?.set;
 const last=JSON.parse(sessionStorage.getItem('qb-play')||'null');
 const untouched=last&&!last.current&&!last.done.length&&!last.points.some(Boolean)&&last.set.text===sample.text&&!last.chosen;
-let game=last&&!untouched&&(!direct||last.set.text===bg11.text)?last:{set:direct?bg11:(saved[0]||bg11),points:[0,0,0,0,0],done:[]};
+let game=last&&!untouched&&(!direct||(last.set.text===direct.text&&last.set.title===direct.title))?last:{set:direct||saved[0]||newest,points:[0,0,0,0,0],done:[]};
 if(direct)history.replaceState(null,'',location.pathname);
 let groups=parse(game.set.text),questions=groups.flat();
 let room=phone?{id:hash[2],token:hash[3]}:JSON.parse(sessionStorage.getItem('qb-room')||'null');
@@ -268,7 +272,7 @@ function newGame(set){
  })
 }
 function editorUI(){
- modal('Fragensets','<div class="selects"><label>Auf diesem Gerät<select id="choose"><option value="-2">Neues Set …</option><option value="-3">11 BG · Das Jahresquiz 2026</option><option value="-1">Beispiel · Allgemeinwissen</option>'+saved.map((s,i)=>'<option value="'+i+'">'+esc(s.title)+'</option>').join('')+'</select></label><label>Titel<input id="title" maxlength="55" placeholder="z. B. American Dream"></label></div>'+
+ modal('Fragensets','<div class="selects"><label>Fragenset auswählen<select id="choose"><option value="-2">Neues Set …</option>'+published.slice().reverse().map(({id,set})=>'<option value="pub-'+esc(id)+'">'+esc(set.title)+'</option>').join('')+'<option value="-1">Beispiel · Allgemeinwissen</option>'+saved.map((s,i)=>'<option value="'+i+'">'+esc(s.title)+'</option>').join('')+'</select></label><label>Titel<input id="title" maxlength="55" placeholder="z. B. American Dream"></label></div>'+
  '<p>Eine Frage pro Zeile, die Lösung nach einem |. Alternativ drei Spalten aus Excel einfügen (Kategorie, Frage, Lösung). Pro Kategorie steigen die Punkte von 100 bis 800.</p><textarea id="data" rows="9" spellcheck="false" aria-label="Fragen und Lösungen" placeholder="[Kategorie]&#10;Erste Frage | Lösung&#10;Zweite Frage | Lösung"></textarea><p id="count"></p>'+
  '<div class="actions"><input id="file" type="file" hidden accept=".txt,.json,.tsv"><button id="import">Importieren</button><button id="export">Exportieren</button><button id="start" class="gold">Speichern & spielen</button></div>');
  function read(){
@@ -278,9 +282,13 @@ function editorUI(){
  }
  function check(){try{const g=parse($('data').value);$('count').textContent=g.length+' Kategorien · '+g.flat().length+' Fragen · Wird in diesem Browser gespeichert.'}catch(e){$('count').textContent=e.message}}
  function fill(s){$('data').value=s?.text||'';$('title').value=s?.title||'';check()}
- $('choose').value=game.set.text===bg11.text?'-3':String(saved.findIndex(s=>s.title===game.set.title));
+ const release=published.find(({set})=>set.text===game.set.text&&set.title===game.set.title);
+ $('choose').value=release?'pub-'+release.id:String(saved.findIndex(s=>s.title===game.set.title));
  fill(game.set);
- $('choose').onchange=()=>fill($('choose').value==='-3'?bg11:$('choose').value==='-1'?sample:saved[+$('choose').value]);
+ $('choose').onchange=()=>{
+  const v=$('choose').value;
+  fill(v.startsWith('pub-')?published.find(p=>p.id===v.slice(4))?.set:v==='-1'?sample:saved[+v]);
+ };
  $('data').oninput=check;
  $('import').onclick=()=>$('file').click();
  $('file').onchange=async()=>{
