@@ -35,7 +35,7 @@ Alternativ die drei Spalten Kategorie, Frage und Lösung als tabulatorgetrennte 
 
 Unter **Teams verbinden** die Meldung prüfen. Der Rechner und die Teamgeräte brauchen Zugriff auf `https://quizblitz-buzzer.hahny0815.workers.dev/` über HTTPS. Eine erreichbare GitHub-Seite allein reicht nicht aus.
 
-Alternativ die [Buzzer-Zentrale](https://herrhahn.github.io/quizblitz/?leitung=1) auf einem eigenen Handy mit funktionierendem Internet öffnen. Unter **Teams verbinden** die fünf Codes scannen lassen. Auf dem Präsentationsrechner ohne verbundenen Raum spielen. Nach der Denkzeit erst am Spielbrett und dann am Handy freigeben. Das vom Handy angezeigte Team am Spielbrett antippen und dort bewerten. Bei einer falschen Buzzer-Antwort auf dem Handy **Weitere Teams** wählen. Nach der Frage die Buzzer auf dem Handy **Sperren**. Die beiden Geräte sind unabhängig. Ohne Handys gehen auch Handzeichen und ein Klick auf das Team am Spielbrett.
+Die Spielleitung gibt die Buzzer am Spielbrett frei und vergibt dort die Punkte. Die Teamhandys dienen zum Buzzern und zur Eingabe des Teamnamens. Ohne Verbindung könnt ihr mit Handzeichen spielen. Klicke nach der Freigabe am Spielbrett auf das Team, das sich zuerst gemeldet hat.
 
 ## Betrieb
 

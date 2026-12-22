@@ -53,8 +53,7 @@ function parse(text){
 }
 const hash=location.hash.match(/^#([0-4])([a-f0-9]{32})([a-f0-9]{32})$/);
 const team=hash?Number(hash[1]):-1,phone=team>=0;
-const hub=!phone&&new URLSearchParams(location.search).get('leitung')==='1';
-const roomKey=hub?'qb-hub-room':'qb-room';
+const roomKey='qb-room';
 const memory=new Map();
 function cacheGet(k){if(memory.has(k))return memory.get(k);try{return sessionStorage.getItem(k)}catch{return null}}
 function cachePut(k,v){memory.set(k,v);try{sessionStorage.setItem(k,v)}catch{}}
@@ -67,7 +66,7 @@ const published=[{id:'11bg',set:bg11},{id:'runde2',set:challenge},{id:'runde3',s
 const newest=published[published.length-1].set;
 const requested=phone?null:new URLSearchParams(location.search).get('set');
 const direct=requested==='aktuell'?newest:published.find(entry=>entry.id===requested)?.set;
-const last=hub?null:stored('qb-play');
+const last=stored('qb-play');
 // Keep existing games and locally saved copies of the published quizzes usable.
 for(const copy of [last?.set,...saved]){
  if(!copy)continue;
@@ -110,7 +109,6 @@ function apply(next){
  const win=state.winner!==next.winner&&next.winner>=0;
  state=next;failed=false;startedOK=true;
  if(phone){showPhone();if(win&&state.winner===team)navigator.vibrate?.([110,50,100]);return}
- if(hub){drawHub();if(win)effect([64,76]);return}
  collectPenalty();
  if(!busy&&exclusive()&&state.active){game.phase='open';game.deadline=null;stopCountdown();persist()}
  score();statusLine();
@@ -125,7 +123,7 @@ function statusLine(){
 }
 function connectionError(e){
  expired=e.message==='404';failed=true;
- if(phone)showPhone();else if(hub)drawHub();else{statusLine();if(game.current)silence();if(expired)score()}
+ if(phone)showPhone();else{statusLine();if(game.current)silence();if(expired)score()}
 }
 function later(ms){
  clearTimeout(pollTimer);
@@ -174,16 +172,13 @@ function explainConnection(e){
  return 'Der Browser konnte den Buzzer-Dienst nicht erreichen. Ein Netzwerk- oder Browserfilter ist eine mögliche Ursache.'
 }
 function connectProblem(e){
- const manual=hub?'':'<p>Du kannst auch per Handzeichen spielen. Gib die Frage frei und tippe unten auf das erste Team.</p>';
+ const manual='<p>Du kannst auch per Handzeichen spielen. Gib die Frage frei und tippe unten auf das erste Team.</p>';
  modal('Verbindung prüfen','<p role="alert">'+esc(explainConnection(e))+'</p>'+
  '<p>Für die IT: HTTPS-Zugriff auf <b style="overflow-wrap:anywhere">'+esc(new URL(api).hostname)+'</b> prüfen. Teste den Quizlink in einem aktuellen Browser oder in einem anderen erlaubten Netz.</p>'+manual+
- '<div class="actions">'+(hub?'':'<button id="manualMode">Mit Handzeichen spielen</button><button id="hubHelp">Handy als Zentrale</button>')+
+ '<div class="actions"><button id="manualMode">Mit Handzeichen spielen</button>'+
  '<button id="againConnect" class="gold">Erneut versuchen</button></div>');
  $('againConnect').onclick=()=>{dialog.close();connect()};
- if(!hub){
-  $('manualMode').onclick=()=>{dialog.close();useManual()};
-  $('hubHelp').onclick=hubHelp
- }
+ $('manualMode').onclick=()=>{dialog.close();useManual()};
 }
 function useManual(){
  clearTimeout(pollTimer);room=null;cacheDrop(roomKey);
@@ -219,40 +214,6 @@ async function connect(){
   msg('Spielraum erstellt. QR-Anzeige fehlgeschlagen. Bitte die Seite in einem aktuellen Browser neu laden.')
  }
 }
-// Separate host for classrooms where the presentation computer cannot reach the service.
-function hubHelp(){
- const link=home+'?leitung=1';
- modal('Buzzer am Handy steuern',
- '<p>Scanne diesen Code mit deinem eigenen Handy in einem Netz, das den Dienst erreicht. Öffne dort „Teams verbinden“ und lasse die Teams ihre Codes vom Handy scannen.</p>'+
- '<a class="hubLink" href="'+link+'" target="_blank" rel="noopener">'+(typeof qr==='function'?qr(link):'')+'Buzzer-Zentrale öffnen</a>'+
- '<p>Der Beamer bleibt unabhängig. Gib die Buzzer am Spielbrett und am Handy frei. Tippe am Spielbrett auf das Team, das dein Handy meldet. Bei einer falschen Antwort wähle auf dem Handy „Weitere Teams“, sonst „Sperren“.</p>'+
- '<div class="actions"><button id="manualMode" class="gold">Zum Spielbrett</button></div>');
- $('manualMode').onclick=()=>{dialog.close();useManual()}
-}
-function hubUI(){
- document.title='Buzzer-Zentrale · Quizblitz';
- $('stage').innerHTML='<section class="hub"><h2>Buzzer-Zentrale</h2><p id="network" role="status"></p><strong id="winner" role="status"></strong>'+
- '<button id="allow" class="gold">Buzzer freigeben</button><button id="more">Weitere Teams</button><button id="lock">Sperren</button>'+
- '<button id="join"><span>Teams verbinden</span></button><p>Punkte und Fragen steuerst du separat am Spielbrett. Übertrage das erste Team dort per Klick.</p></section>';
- $('join').onclick=connect;
- const act=action=>{if(room&&!expired&&!failed&&!busy){wake();control(action,drawHub)}};
- $('allow').onclick=()=>act('open');
- $('more').onclick=()=>act('retry');
- $('lock').onclick=()=>act('close');
- drawHub();if(room)poll()
-}
-function drawHub(){
- const win=state.winner,active=!!state.active,live=room&&startedOK&&!expired&&!failed;
- const banner=$('winner');
- banner.style.setProperty('--team',win>=0&&live?tones[win]:'#e7efff');
- banner.textContent=!room?'Teams verbinden':expired?'Neue Codes erstellen':!live?'Verbinden …':!active?'Gesperrt':win>=0?fallback(win)+(state['n'+win]?' · '+name(win):''):state.blocked===31?'Alle waren dran':'Buzzer frei';
- $('allow').disabled=!live||active;
- $('lock').disabled=!live||!active;
- $('more').hidden=!live||win<0||((state.blocked|(1<<win))===31);
- $('join').disabled=!!live&&active;
- statusLine();
- colors.forEach((c,i)=>{if($('online'+i))$('online'+i).textContent=state.online[i]?'✓ '+(state['n'+i]||'Verbunden'):'Wartet auf Scan'})
-}
 function modal(title,body,wide=false){
  dialog.className=wide?'wide':'';
  document.body.append($('notice'));
@@ -272,8 +233,7 @@ function codes(){
   for(const a of dialog.querySelectorAll('article')){a.hidden=!was&&a!==b.parentElement;a.classList.toggle('large',!was&&a===b.parentElement)}
   $('codes').classList.toggle('single',!was)
  };
- $('ready').textContent=hub?'Zur Buzzer-Zentrale':'Zum Spielfeld';
- $('ready').onclick=()=>{dialog.close();if(hub)wake()};
+ $('ready').onclick=()=>dialog.close();
  $('newroom').onclick=()=>confirmBox('Neue Codes erstellen?','Die bisherigen Handys müssen den neuen Code scannen. Der Punktestand bleibt erhalten.',async()=>{
   room=null;cacheDrop(roomKey);await connect()
  });
@@ -284,7 +244,6 @@ function confirmBox(title,body,fn){
  $('cancel').onclick=()=>dialog.close();$('ok').onclick=()=>{dialog.close();fn()}
 }
 function score(){
- if(hub){drawHub();return}
  indicateTurn();
  colors.forEach((c,i)=>{
   const el=$('player'+i);
@@ -613,4 +572,4 @@ async function buzz(){
  try{apply(await post('buzz'))}catch(e){connectionError(e)}
  finally{pending=false;showPhone();later(200)}
 }
-if(phone)phoneUI();else if(hub)hubUI();else hostUI();
+if(phone)phoneUI();else hostUI();

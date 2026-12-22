@@ -135,11 +135,5 @@ article a{color:var(--muted);font-size:14px}
 @media(max-width:980px){#info{gap:7px;flex-wrap:wrap}#turn{max-width:45vw;font-size:14px}#network:empty{display:none}}
 @media(max-width:740px){#info #setname{max-width:63%}#info #turn{order:3}#info #network{order:4}#clock{width:53px}#seconds{font-size:16px}.qtop{grid-template-columns:1fr 3fr 1fr}.question .buzz strong{overflow-wrap:anywhere;gap:7px}#pad #call{font-size:clamp(30px,10.5vw,82px)}#pad.live #call{font-size:clamp(52px,20vw,120px)}}
 
-.hub{margin:auto;display:grid;gap:14px;text-align:center;width:min(100%,520px);padding:16px 0}
-.hub #network{margin:0}.hub button{min-height:54px;font-size:19px}
-.hub button:disabled{opacity:.5}.hub p{margin:0;color:#c5d5ff}
-.hub #winner{padding:42px 12px;color:var(--team);font-size:clamp(28px,6vw,46px);background:#101f53;border:2px solid;border-radius:20px;overflow-wrap:anywhere}
-.hubLink{display:block;width:190px;text-align:center;margin:auto;color:white}
-.hubLink .qr{margin-bottom:5px}
 dialog.legacy{display:block;position:relative;margin:16px auto;overflow:auto}
 dialog:not([open]){display:none}
