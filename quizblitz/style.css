@@ -163,3 +163,16 @@ dialog:not([open]){display:none}
  .memeCopy,.abiChat,.solved .abiChat{width:min(80vw,460px)}
  .memeCopy strong,.question .memePrompt h1{font-size:clamp(20px,5vw,29px)}
 }
+@media(min-width:981px){
+ .category span{min-width:0;hyphens:none;text-wrap:balance}
+}
+@media(min-width:741px) and (max-height:900px){
+ .question:has(.text p){padding-block:10px;gap:7px}
+ .question .text p{margin-top:10px;font-size:clamp(22px,min(2.45vw,3.8vh),36px)}
+ .question .text:has(p)>h1{font-size:clamp(24px,min(3vw,4.7vh),42px)}
+ .memePrompt.solved{--tile:min(26vw,23vh,320px)}
+ .memePrompt.solved .memeCopy{width:min(53vw,880px)}
+ .memePrompt.solved h1,.memePrompt.solved strong{font-size:clamp(21px,min(2.5vw,4vh),36px)}
+ .memePrompt.solved .abiChat{width:min(30vw,420px);gap:.28em;padding:.6em}
+ .question:has(.text p) .buzz strong{font-size:clamp(21px,3.5vh,32px);padding:5px 16px}
+}
