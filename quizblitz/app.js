@@ -53,13 +53,21 @@ function parse(text){
 }
 const hash=location.hash.match(/^#([0-4])([a-f0-9]{32})([a-f0-9]{32})$/);
 const team=hash?Number(hash[1]):-1,phone=team>=0;
-let saved=JSON.parse(localStorage.getItem('qb-sets')||'[]');
+const hub=!phone&&new URLSearchParams(location.search).get('leitung')==='1';
+const roomKey=hub?'qb-hub-room':'qb-room';
+const memory=new Map();
+function cacheGet(k){if(memory.has(k))return memory.get(k);try{return sessionStorage.getItem(k)}catch{return null}}
+function cachePut(k,v){memory.set(k,v);try{sessionStorage.setItem(k,v)}catch{}}
+function cacheDrop(k){memory.set(k,null);try{sessionStorage.removeItem(k)}catch{}}
+function stored(k){try{return JSON.parse(cacheGet(k))}catch{return null}}
+let saved=[];
+try{const data=JSON.parse(localStorage.getItem('qb-sets'));if(Array.isArray(data))saved=data}catch{}
 // Append future releases here in publication order. The permanent link follows the last entry.
 const published=[{id:'11bg',set:bg11},{id:'runde2',set:challenge},{id:'runde3',set:winterQuiz},{id:'runde4',set:workshopQuiz}];
-const newest=published.at(-1).set;
+const newest=published[published.length-1].set;
 const requested=phone?null:new URLSearchParams(location.search).get('set');
 const direct=requested==='aktuell'?newest:published.find(entry=>entry.id===requested)?.set;
-const last=JSON.parse(sessionStorage.getItem('qb-play')||'null');
+const last=hub?null:stored('qb-play');
 // Keep existing games and locally saved copies of the published quizzes usable.
 for(const copy of [last?.set,...saved]){
  if(!copy)continue;
@@ -70,13 +78,17 @@ const untouched=last&&!last.current&&!last.done.length&&!last.points.some(Boolea
 let game=last&&!untouched&&(!direct||(last.set.text===direct.text&&last.set.title===direct.title))?last:{set:direct||saved[0]||newest,points:[0,0,0,0,0],done:[]};
 if(direct)history.replaceState(null,'',location.pathname);
 let groups=parse(game.set.text),questions=groups.flat();
-let room=phone?{id:hash[2],token:hash[3]}:JSON.parse(sessionStorage.getItem('qb-room')||'null');
+let room=phone?{id:hash[2],token:hash[3]}:stored(roomKey);
 const blank=()=>({rev:0,active:0,winner:-1,blocked:0,online:[],cycle:0});
 let state=blank(),busy=false,failed=false,expired=false,pollTimer,heartbeat=0,pending=false;
 let dialog=$('modal'),noticeTimer,editing=false;
+if(typeof dialog.showModal!=='function'){
+ dialog.showModal=()=>{dialog.open=true;dialog.classList.add('legacy');dialog.setAttribute('open','');$('stage').hidden=true};
+ dialog.close=()=>{dialog.open=false;dialog.removeAttribute('open');$('stage').hidden=false;dialog.dispatchEvent(new Event('close'));if(editing){editing=false;cachePut('qb-named-'+room.token,'1')}}
+}
 dialog.addEventListener('close',()=>{if($('notice'))document.body.append($('notice'))});
 function name(i){return state['n'+i]||fallback(i)}
-function persist(){sessionStorage.setItem('qb-play',JSON.stringify(game))}
+function persist(){cachePut('qb-play',JSON.stringify(game))}
 function msg(text){
  (dialog.open?dialog:document.body).append($('notice'));
  $('notice').textContent=text;$('notice').hidden=false;clearTimeout(noticeTimer);
@@ -85,7 +97,7 @@ function msg(text){
 async function post(action){
  const body=action==='create'?{action}:{action,team,id:room.id,token:phone?room.token:room.host,rev:state.rev,cycle:state.cycle};
  if(action==='name')body.name=$('nickname').value;
- const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),6000);
+ const ctrl=new AbortController(),timeout=setTimeout(()=>ctrl.abort(),action==='create'?12000:6000);
  try{
   const result=await fetch(api,{method:'POST',body:JSON.stringify(body),credentials:'omit',signal:ctrl.signal,referrerPolicy:'no-referrer'});
   if(!result.ok)throw Error(String(result.status));
@@ -98,6 +110,7 @@ function apply(next){
  const win=state.winner!==next.winner&&next.winner>=0;
  state=next;failed=false;startedOK=true;
  if(phone){showPhone();if(win&&state.winner===team)navigator.vibrate?.([110,50,100]);return}
+ if(hub){drawHub();if(win)effect([64,76]);return}
  collectPenalty();
  if(!busy&&exclusive()&&state.active){game.phase='open';game.deadline=null;stopCountdown();persist()}
  score();statusLine();
@@ -112,7 +125,7 @@ function statusLine(){
 }
 function connectionError(e){
  expired=e.message==='404';failed=true;
- if(phone)showPhone();else{statusLine();if(game.current)silence();if(expired)score()}
+ if(phone)showPhone();else if(hub)drawHub();else{statusLine();if(game.current)silence();if(expired)score()}
 }
 function later(ms){
  clearTimeout(pollTimer);
@@ -149,17 +162,96 @@ async function control(action,after){
   msg(expired?'Raum abgelaufen. Bitte Teams neu verbinden.':e.message==='409'?'Der Spielstand hat sich geändert. Bitte erneut wählen.':'Keine Verbindung zum Buzzer. Bitte erneut versuchen.');
  }finally{busy=false;later(50)}
 }
+function explainConnection(e){
+ const code=e.message;
+ if(location.origin!==new URL(home).origin)return 'Bitte öffne Quizblitz direkt auf herrhahn.github.io. Der Dienst akzeptiert nur diese Adresse.';
+ if(typeof navigator!=='undefined'&&navigator.onLine===false)return 'Der Browser meldet, dass dieses Gerät offline ist.';
+ if(e.name==='AbortError')return 'Der Dienst hat innerhalb von 12 Sekunden nicht geantwortet.';
+ if(code==='bad-reply'||e.name==='SyntaxError')return 'Der Rechner hat statt eines Spielraums eine unerwartete Antwort erhalten. Prüfe, ob das WLAN eine Anmeldung verlangt.';
+ if(code==='403')return 'Der Dienst hat den Zugriff abgelehnt (HTTP 403). Prüfe den Browser und die Netzwerkfreigabe.';
+ if(code==='429')return 'Der Dienst bekommt gerade zu viele Anfragen (HTTP 429). Bitte warte kurz.';
+ if(/^\d{3}$/.test(code))return 'Der Buzzer-Dienst meldet HTTP '+code+'.';
+ return 'Der Browser konnte den Buzzer-Dienst nicht erreichen. Ein Netzwerk- oder Browserfilter ist eine mögliche Ursache.'
+}
+function connectProblem(e){
+ const manual=hub?'':'<p>Du kannst auch per Handzeichen spielen. Gib die Frage frei und tippe unten auf das erste Team.</p>';
+ modal('Verbindung prüfen','<p role="alert">'+esc(explainConnection(e))+'</p>'+
+ '<p>Für die IT: HTTPS-Zugriff auf <b style="overflow-wrap:anywhere">'+esc(new URL(api).hostname)+'</b> prüfen. Teste den Quizlink in einem aktuellen Browser oder in einem anderen erlaubten Netz.</p>'+manual+
+ '<div class="actions">'+(hub?'':'<button id="manualMode">Mit Handzeichen spielen</button><button id="hubHelp">Handy als Zentrale</button>')+
+ '<button id="againConnect" class="gold">Erneut versuchen</button></div>');
+ $('againConnect').onclick=()=>{dialog.close();connect()};
+ if(!hub){
+  $('manualMode').onclick=()=>{dialog.close();useManual()};
+  $('hubHelp').onclick=hubHelp
+ }
+}
+function useManual(){
+ clearTimeout(pollTimer);room=null;cacheDrop(roomKey);
+ state=blank();expired=failed=startedOK=false;statusLine();score();
+ msg('Nach der Freigabe unten das schnellste Team auswählen.')
+}
 async function connect(){
- if(busy)return;
- if(room&&!expired&&Date.now()<room.expires){codes();later(0);return}
- busy=true;
- $('join').disabled=true;
+ if(busy||game.current)return;
+ const existing=room&&!expired&&Date.now()<room.expires;
+ const button=$('join'),caption=button.querySelector('span');
+ busy=true;button.disabled=true;
  try{
-  room=await post('create');sessionStorage.setItem('qb-room',JSON.stringify(room));
-  state=blank();expired=failed=false;startedOK=true;
-  codes();statusLine();score();later(0)
- }catch{msg('Der Buzzer-Dienst ist nicht erreichbar. Bitte Verbindung prüfen.')}
- finally{busy=false;$('join').disabled=false}
+  if(!existing){
+   if(caption)caption.textContent='Verbinde …';
+   let created;
+   try{created=await post('create')}
+   catch(e){
+    if(e.name!=='TypeError'&&!/^50[234]$/.test(e.message))throw e;
+    if(caption)caption.textContent='Zweiter Versuch …';
+    await new Promise(resolve=>setTimeout(resolve,700));
+    created=await post('create')
+   }
+   if(!created||![created.id,created.host,...(Array.isArray(created.keys)?created.keys:[])].every(k=>/^[a-f0-9]{32}$/.test(k))||created.keys?.length!==5||!Number.isFinite(created.expires))throw Error('bad-reply');
+   room=created;cachePut(roomKey,JSON.stringify(room));
+   state=blank();expired=failed=false;startedOK=true
+  }else if(failed){
+   apply(await post('state'))
+  }
+ }catch(e){connectProblem(e);return}
+ finally{busy=false;button.disabled=false;if(caption)caption.textContent='Teams verbinden'}
+ statusLine();later(0);
+ try{codes()}catch{
+  msg('Spielraum erstellt. QR-Anzeige fehlgeschlagen. Bitte die Seite in einem aktuellen Browser neu laden.')
+ }
+}
+// Separate host for classrooms where the presentation computer cannot reach the service.
+function hubHelp(){
+ const link=home+'?leitung=1';
+ modal('Buzzer am Handy steuern',
+ '<p>Scanne diesen Code mit deinem eigenen Handy in einem Netz, das den Dienst erreicht. Öffne dort „Teams verbinden“ und lasse die Teams ihre Codes vom Handy scannen.</p>'+
+ '<a class="hubLink" href="'+link+'" target="_blank" rel="noopener">'+(typeof qr==='function'?qr(link):'')+'Buzzer-Zentrale öffnen</a>'+
+ '<p>Der Beamer bleibt unabhängig. Gib die Buzzer am Spielbrett und am Handy frei. Tippe am Spielbrett auf das Team, das dein Handy meldet. Bei einer falschen Antwort wähle auf dem Handy „Weitere Teams“, sonst „Sperren“.</p>'+
+ '<div class="actions"><button id="manualMode" class="gold">Zum Spielbrett</button></div>');
+ $('manualMode').onclick=()=>{dialog.close();useManual()}
+}
+function hubUI(){
+ document.title='Buzzer-Zentrale · Quizblitz';
+ $('stage').innerHTML='<section class="hub"><h2>Buzzer-Zentrale</h2><p id="network" role="status"></p><strong id="winner" role="status"></strong>'+
+ '<button id="allow" class="gold">Buzzer freigeben</button><button id="more">Weitere Teams</button><button id="lock">Sperren</button>'+
+ '<button id="join"><span>Teams verbinden</span></button><p>Punkte und Fragen steuerst du separat am Spielbrett. Übertrage das erste Team dort per Klick.</p></section>';
+ $('join').onclick=connect;
+ const act=action=>{if(room&&!expired&&!failed&&!busy){wake();control(action,drawHub)}};
+ $('allow').onclick=()=>act('open');
+ $('more').onclick=()=>act('retry');
+ $('lock').onclick=()=>act('close');
+ drawHub();if(room)poll()
+}
+function drawHub(){
+ const win=state.winner,active=!!state.active,live=room&&startedOK&&!expired&&!failed;
+ const banner=$('winner');
+ banner.style.setProperty('--team',win>=0&&live?tones[win]:'#e7efff');
+ banner.textContent=!room?'Teams verbinden':expired?'Neue Codes erstellen':!live?'Verbinden …':!active?'Gesperrt':win>=0?fallback(win)+(state['n'+win]?' · '+name(win):''):state.blocked===31?'Alle waren dran':'Buzzer frei';
+ $('allow').disabled=!live||active;
+ $('lock').disabled=!live||!active;
+ $('more').hidden=!live||win<0||((state.blocked|(1<<win))===31);
+ $('join').disabled=!!live&&active;
+ statusLine();
+ colors.forEach((c,i)=>{if($('online'+i))$('online'+i).textContent=state.online[i]?'✓ '+(state['n'+i]||'Verbunden'):'Wartet auf Scan'})
 }
 function modal(title,body,wide=false){
  dialog.className=wide?'wide':'';
@@ -171,16 +263,19 @@ function modal(title,body,wide=false){
 function codes(){
  modal('Teams verbinden','<p>Jedes Team scannt seinen Code mit einem Handy. Tippt auf einen Code, um ihn zu vergrößern.</p><div id="codes">'+colors.map((c,i)=>{
   const url=home+'#'+i+room.id+room.keys[i];
-  return '<article style="--team:'+tones[i]+'"><button class="zoom" data-i="'+i+'">'+qr(url)+'<strong>'+fallback(i)+'</strong></button><span id="online'+i+'"></span><a href="'+url+'" target="_blank" rel="noopener noreferrer">Buzzer öffnen</a></article>'
+  let image='';
+  try{image=qr(url)}catch{}
+  return '<article style="--team:'+tones[i]+'"><button class="zoom" data-i="'+i+'">'+(image||'QR-Code fehlt – Link kopieren')+'<strong>'+fallback(i)+'</strong></button><span id="online'+i+'"></span><a href="'+url+'" target="_blank" rel="noopener noreferrer">Buzzer öffnen</a></article>'
  }).join('')+'</div><div class="actions"><button id="newroom">Neue Codes</button><button class="gold" id="ready">Zum Spielfeld</button></div>',true);
  for(const b of dialog.querySelectorAll('.zoom'))b.onclick=()=>{
   const was=b.parentElement.classList.contains('large');
   for(const a of dialog.querySelectorAll('article')){a.hidden=!was&&a!==b.parentElement;a.classList.toggle('large',!was&&a===b.parentElement)}
   $('codes').classList.toggle('single',!was)
  };
- $('ready').onclick=()=>dialog.close();
+ $('ready').textContent=hub?'Zur Buzzer-Zentrale':'Zum Spielfeld';
+ $('ready').onclick=()=>{dialog.close();if(hub)wake()};
  $('newroom').onclick=()=>confirmBox('Neue Codes erstellen?','Die bisherigen Handys müssen den neuen Code scannen. Der Punktestand bleibt erhalten.',async()=>{
-  room=null;sessionStorage.removeItem('qb-room');await connect()
+  room=null;cacheDrop(roomKey);await connect()
  });
  score()
 }
@@ -189,6 +284,7 @@ function confirmBox(title,body,fn){
  $('cancel').onclick=()=>dialog.close();$('ok').onclick=()=>{dialog.close();fn()}
 }
 function score(){
+ if(hub){drawHub();return}
  indicateTurn();
  colors.forEach((c,i)=>{
   const el=$('player'+i);
@@ -470,7 +566,7 @@ function hostUI(){
  $('reset').onclick=()=>confirmBox('Neues Spiel starten?','Alle Felder und Punkte werden zurückgesetzt. Die Teams bleiben verbunden.',()=>newGame(game.set));
  $('full').onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{msg('Vollbild ist in diesem Browser nicht verfügbar.')}};
  $('sound').onclick=()=>{
-  enabled=!enabled;localStorage.setItem('qb-muted',enabled?'0':'1');toggleIcon();
+  enabled=!enabled;try{localStorage.setItem('qb-muted',enabled?'0':'1')}catch{}toggleIcon();
   if(enabled){audioReady();effect([69,76]);if(shouldPlay())play()}else silence()
  };
  toggleIcon();
@@ -494,7 +590,7 @@ function phoneUI(){
 }
 function rename(){
  editing=true;modal('Team '+colors[team],'<form id="naming"><label>Euer Teamname<input id="nickname" value="'+esc(state['n'+team]||'')+'" placeholder="'+fallback(team)+'" maxlength="18" autocomplete="off"></label><p>Wählt einen Spitznamen ohne persönliche Angaben. Leer lassen für „'+fallback(team)+'“.</p><div class="actions"><button class="gold">Zum Buzzer</button></div></form>');
- dialog.onclose=()=>{editing=false;sessionStorage.setItem('qb-named-'+room.token,'1');wake()};
+ dialog.onclose=()=>{editing=false;cachePut('qb-named-'+room.token,'1');wake()};
  $('naming').onsubmit=async e=>{
   e.preventDefault();if(pending)return;pending=true;
   try{apply(await post('name'));dialog.close()}catch{msg('Teamname kann nur zwischen Fragen geändert werden.')}finally{pending=false}
@@ -509,7 +605,7 @@ function showPhone(){
  $('pad').classList.toggle('live',!!ready);
  $('rename').hidden=!startedOK||!!state.active||failed;
  if(state.active&&editing)dialog.close();
- if(startedOK&&!state.active&&!editing&&!failed&&!sessionStorage.getItem('qb-named-'+room.token))rename()
+ if(startedOK&&!state.active&&!editing&&!failed&&!cacheGet('qb-named-'+room.token))rename()
 }
 async function buzz(){
  wake();if(pending||expired||failed||!state.active||state.winner>=0||(state.blocked&(1<<team)))return;
@@ -517,4 +613,4 @@ async function buzz(){
  try{apply(await post('buzz'))}catch(e){connectionError(e)}
  finally{pending=false;showPhone();later(200)}
 }
-if(phone)phoneUI();else hostUI();
+if(phone)phoneUI();else if(hub)hubUI();else hostUI();

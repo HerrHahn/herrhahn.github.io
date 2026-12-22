@@ -1,5 +1,6 @@
 // Original score "Funkenflug". Bass ostinato, offbeat chords and mallet melody.
-let ac,track,tick,enabled=localStorage.getItem('qb-muted')!=='1';
+let ac,track,tick,enabled=true;
+try{enabled=localStorage.getItem('qb-muted')!=='1'}catch{}
 function audioReady(){
  if(!enabled)return;
  try{ac ||= new AudioContext();if(ac.state==='suspended')ac.resume()}catch{}
