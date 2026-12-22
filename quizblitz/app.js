@@ -55,7 +55,7 @@ const hash=location.hash.match(/^#([0-4])([a-f0-9]{32})([a-f0-9]{32})$/);
 const team=hash?Number(hash[1]):-1,phone=team>=0;
 let saved=JSON.parse(localStorage.getItem('qb-sets')||'[]');
 // Append future releases here in publication order. The permanent link follows the last entry.
-const published=[{id:'11bg',set:bg11},{id:'runde2',set:challenge},{id:'runde3',set:winterQuiz}];
+const published=[{id:'11bg',set:bg11},{id:'runde2',set:challenge},{id:'runde3',set:winterQuiz},{id:'runde4',set:workshopQuiz}];
 const newest=published.at(-1).set;
 const requested=phone?null:new URLSearchParams(location.search).get('set');
 const direct=requested==='aktuell'?newest:published.find(entry=>entry.id===requested)?.set;
@@ -213,7 +213,7 @@ function adjust(i){
 }
 function topic(cat,i){
  const k=cat.toLowerCase();
- const symbol={'games':'🎮','flaggen':'🏁','promi-gossip':'📸','weltkriege':'📜','gym & fitnessstudio':'💪','beautyprodukte':'💄','vogelsbergkreis':'🌋','gastro & minijobs':'🍽️','weihnachtszeit':'🎄'}[k];
+ const symbol={'games':'🎮','flaggen':'🏁','promi-gossip':'📸','weltkriege':'📜','gym & fitnessstudio':'💪','beautyprodukte':'💄','vogelsbergkreis':'🌋','gastro & minijobs':'🍽️','weihnachtszeit':'🎄','energydrinks':'🥤','sicher in der metallwerkstatt':'🥽','kynologie · hundekunde':'🐶','der vogelsberg':'🌋','hahn und wollmi':'🎤'}[k];
  if(typeof symbol==='string')return '<text x="32" y="51" font-size="49" text-anchor="middle">'+symbol+'</text>';
  if(k==='ukraine')return '<g transform="rotate(-7 32 32)"><path fill="#0057b7" d="M2 12h60v20H2z"/><path fill="#ffd700" d="M2 32h60v20H2z"/></g>';
  if(k==='die usa')return topics[1];
@@ -391,7 +391,7 @@ function question(){
  else if(show&&i>=0)reject='<button id="wrong">Falsch · 0 Punkte</button>';
  const noAnswer=i<0||(!show&&first);
  area.innerHTML='<div class="qtop"><button id="back" class="plain">Zurück</button><b>'+esc(q.cat)+' · '+q.value+' Punkte</b>'+clock+'</div>'+
- '<div class="text">'+quizPrompt(q.q,show)+(show?'<p>'+esc(q.a||'Keine Lösung hinterlegt')+'</p>':'')+'</div>'+
+ '<div class="text">'+workshopPrompt(q.q,show)+(show?'<p>'+esc(q.a||'Keine Lösung hinterlegt')+'</p>':'')+'</div>'+
  '<div class="buzz" role="status">'+status+'</div>'+
  '<div class="actions">'+mark+reject+
  (!show&&q.a?'<button id="reveal">Lösung zeigen</button>':'')+
