@@ -1,3 +1,4 @@
+// Spieltexte für die Spaßrunde „Hahn und Wollmi“. Die Antworten sind frei erfunden.
 const workshopQuiz={
  title:'Runde 4',
  text:`[Energydrinks]
@@ -25,15 +26,16 @@ Auf welchem Berg bei Schotten könnt ihr im Sommer auf einer Rodelbahn ins Tal s
 Auf dem Vulkanradweg bei Lauterbach fahrt ihr heute mit dem Fahrrad. Was fuhr früher auf dieser Strecke? | Züge der Oberwaldbahn. „Eisenbahn“ zählt.
 Aus erkalteter Lava entstand im Vogelsberg ein dunkles Gestein. Es wird auch für Pflastersteine benutzt. Wie heißt es? | Basalt.
 [Hahn und Wollmi]
-Wie heißen Frau Wollmerstädt und Herr Hahn mit Vornamen? | Julia und Stephan
-Schätzfrage! In welchem Jahr haben sich die beiden kennengelernt? | Die beiden verraten euch die Jahreszahl.
-Ja oder nein? Hört euch die Frage von Hahn und Wollmi an und entscheidet euch im Team. | Die beiden lösen live auf.
-Zwei Antworten sind möglich. Hört euch Herrn Hahns Frage an und nennt eine davon. | Herr Hahn verrät euch beide Lösungen.
-Finale! Hört euch die beiden Möglichkeiten von Hahn und Wollmi an. Welcher Tipp landet auf Platz 1? | Hahn und Wollmi lösen auf.`
+Spaßfrage · Wie heißen Frau Wollmerstädt und Herr Hahn mit Vornamen? | Julia und Stephan
+Spaßfrage · In welchem Jahr haben sich die beiden kennengelernt? | 2020
+Spaßfrage · Sind die beiden miteinander verheiratet? | Leider nein
+Spaßfrage · Was ist das Lieblingsparfüm von Herrn Hahn? Ein Name reicht. | Baccarat Rouge oder Sweet Safron
+Spaßfrage · Wer ist attraktiver – Frau Wollmerstädts Cousine oder ihre Schwester? | Sarah auf die 1`
 };
 
 // Illustrations use text tags so that saved and re-imported questions keep their pictures.
 function workshopPrompt(q,show){
+ if(q.startsWith('Spaßfrage · '))return '<div class="flagPrompt"><strong style="color:#ffdc6b;font-size:clamp(17px,2vw,33px)">Spaßrunde · Antworten frei erfunden</strong>'+quizPrompt(q.slice('Spaßfrage · '.length),show)+'</div>';
  const tag=q.match(/^\{(Dosen|Gehörschutz)\}\s*/);
  if(!tag)return quizPrompt(q,show);
  const cans=tag[1]==='Dosen';
